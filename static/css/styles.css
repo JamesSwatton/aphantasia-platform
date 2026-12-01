@@ -955,6 +955,11 @@ ol {
 .info-panel ul li {
   margin-bottom: 6px;
 }
+/* Blank lines between Markdown list items wrap each item in a <p>;
+   keep those items as tightly spaced as a list typed without them. */
+.info-panel li > p {
+  margin-bottom: 0;
+}
 
 /* Consent list (left panel) */
 .consent-list {

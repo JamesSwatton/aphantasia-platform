@@ -43,6 +43,7 @@ research_platform/
 ### accounts
 - **User**: Custom user model with `is_researcher` and `is_participant` fields, and `consent_text` field to track the consent form version agreed to during registration. Includes progress tracking methods. `participant_id` is the anonymised ID (`PRH-{join year}-{pk:04d}`, computed, not stored); `display_id` is that ID for participants and the username/email for researchers and admins, and is what the admin and data exports show.
 - **ConsentForm**: Editable consent form text shown to participants during registration, rendered as individual required checkboxes. Supports versioning and history tracking.
+- **ParticipantInformation**: Editable Markdown text for the "Important Information" panel on the sign-up page (admin: Accounts → Participant Information). One active record at a time; with none active the panel is empty.
 - **WithdrawalText**: Editable copy shown on the withdrawal/exit-survey flow.
 - **WithdrawalRecord**: Audit snapshot (anonymised participant ID + exit survey responses as JSON) created before an account is deleted.
 
