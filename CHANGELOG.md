@@ -1013,3 +1013,4 @@ The participant information on the sign-up page was hard-coded in `templates/acc
 - Data migration `accounts.0009` seeds the previous hard-coded text as the active record, so the page reads the same after deploy (rendered HTML checked identical to the old template)
 - `get_active_participant_information` template tag (`accounts/templatetags/consent_tags.py`); with no active record the panel is left empty
 - Dropped the `info-lead` class from the opening paragraph; it had no CSS
+- Blank lines between Markdown list items wrap each item in a `<p>`, which picked up the panel's 20px paragraph margin; `.info-panel li > p` removes it so such lists stay tightly spaced
