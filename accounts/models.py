@@ -160,6 +160,36 @@ class ConsentForm(models.Model):
         super().save(*args, **kwargs)
 
 
+class ParticipantInformation(models.Model):
+    """
+    Stores the participant information shown in the "Important Information"
+    panel of the sign-up page. Supports markdown formatting — content is
+    rendered to HTML when displayed. Only one record should be active at a
+    time; with none active the panel is left empty.
+    """
+    content = models.TextField(
+        help_text="Markdown-formatted information shown to people before they sign up."
+    )
+    is_active = models.BooleanField(
+        default=True,
+        help_text="Only one participant information text should be active at a time."
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Participant Information'
+        verbose_name_plural = 'Participant Information'
+
+    def __str__(self):
+        status = " (Active)" if self.is_active else ""
+        return f"Participant Information{status} — last updated {self.updated_at.strftime('%Y-%m-%d')}"
+
+    def save(self, *args, **kwargs):
+        if self.is_active:
+            ParticipantInformation.objects.filter(is_active=True).exclude(pk=self.pk).update(is_active=False)
+        super().save(*args, **kwargs)
+
+
 class WithdrawalText(models.Model):
     """
     Stores the withdrawal information text shown to participants on their account page.

@@ -1002,3 +1002,14 @@ Researchers asked to see only participant IDs in the data, with a way to trace a
 - Exported as `raw_answer` before `answer`; read-only in the Participant Responses admin
 - `answer` is unchanged, so scoring and participant results are unaffected
 - Survey question guide documents `raw_answer` and `participant_id`; README updated, including correcting Test Mode's "no data is saved" line
+
+## Session 38: Editable Participant Information (December 2026)
+
+**Branch**: `signup-info-admin`
+
+### Sign-up "Important Information" panel editable in the admin
+The participant information on the sign-up page was hard-coded in `templates/account/signup.html`, so researchers couldn't change it without a code change.
+- **`ParticipantInformation`** (`accounts/models.py`, migration `accounts.0008`): Markdown text with an `is_active` flag, modelled on `WithdrawalText`; saving one as active deactivates the others. Shown in the admin as **Accounts → Participant Information**
+- Data migration `accounts.0009` seeds the previous hard-coded text as the active record, so the page reads the same after deploy (rendered HTML checked identical to the old template)
+- `get_active_participant_information` template tag (`accounts/templatetags/consent_tags.py`); with no active record the panel is left empty
+- Dropped the `info-lead` class from the opening paragraph; it had no CSS
