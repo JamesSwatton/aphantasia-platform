@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect
 from django.urls import path
 from django.http import HttpResponse
 from allauth.account.models import EmailAddress
-from .models import User, ConsentForm, WithdrawalText, WithdrawalRecord
+from .models import User, ConsentForm, ParticipantInformation, WithdrawalText, WithdrawalRecord
 import csv
 from datetime import date
 
@@ -174,6 +174,36 @@ class ConsentFormAdmin(admin.ModelAdmin):
             self.message_user(
                 request,
                 f'"{obj.title}" is now the active consent form. All other consent forms have been deactivated.'
+            )
+
+
+@admin.register(ParticipantInformation)
+class ParticipantInformationAdmin(admin.ModelAdmin):
+    list_display = ['__str__', 'is_active', 'updated_at']
+    list_filter = ['is_active']
+    readonly_fields = ['updated_at']
+
+    fieldsets = [
+        ('Participant Information', {
+            'fields': ['is_active', 'content'],
+            'description': (
+                'Text shown in the "Important Information" panel of the sign-up page. '
+                'Supports Markdown formatting (headings, bold, bullet lists, links, etc.). '
+                'Only one record should be active at a time; if none is active the panel is left empty.'
+            ),
+        }),
+        ('Metadata', {
+            'fields': ['updated_at'],
+            'classes': ['collapse'],
+        }),
+    ]
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if obj.is_active:
+            self.message_user(
+                request,
+                'Participant information updated and is now active.',
             )
 
 
