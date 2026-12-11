@@ -235,8 +235,10 @@ ol {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap; /* actions drop below the brand on narrow screens */
   align-items: center;
   justify-content: space-between;
+  gap: 12px 24px;
   padding: 16px var(--page-padding-x);
   /* Locks the topbar to its full height (16px padding + 40px .btn/.avatar
      content) even when topbar_nav is empty (e.g. the exit survey page),
@@ -283,6 +285,7 @@ ol {
   letter-spacing: 0;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .topbar__actions {
@@ -310,6 +313,8 @@ ol {
   margin-top: auto;
 
   display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
   justify-content: space-between;
   align-items: center;
   padding: 16px var(--page-padding-x);
@@ -1731,25 +1736,46 @@ ol {
 
    Page-specific to home.html — hero, "join the study" split section, and
    the "about" section (research goals + researcher profiles).
+
+   .join and .about are stacked by default (normal block flow) and become
+   two side-by-side columns at the 60em breakpoint at the end of this section.
+   The base rules below describe the stacked layout; the media query swaps in
+   the column dividers and the asymmetric desktop padding.
    ----------------------------------------------------------------------------- */
 
 .hero {
   position: relative;
-  height: calc(100vh - var(--topbar-h) + 2px);
-  min-height: 640px;
-  padding: 64px var(--page-padding-x);
+  /* At least one screen tall, but grows with its content: on narrow screens
+     the wrapped title and list are taller than the viewport, and a fixed
+     height with overflow: hidden would clip them. svh (with a vh fallback)
+     avoids mobile browser toolbars making it overshoot. */
+  min-height: calc(100vh - var(--topbar-h) + 2px);
+  min-height: calc(100svh - var(--topbar-h) + 2px);
+  padding: clamp(40px, 6vw, 64px) var(--page-padding-x);
+  gap: 48px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 .hero__bg {
+  /* The image scales with the hero's width until it reaches a minimum size,
+     then stays that size and the overflow is cropped equally on each side
+     (the hero has overflow: hidden). Its edges fade to black, so any space
+     above/below it on tall screens blends into the page background.
+
+     --hero-bg-scale: image width relative to the hero on wide screens.
+     --hero-bg-min:   the smallest the image is allowed to get. */
+  --hero-bg-scale: 100%;
+  --hero-bg-min: 800px;
+
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
+  top: 50%;
+  left: 50%;
+  width: max(var(--hero-bg-scale), var(--hero-bg-min));
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
   z-index: 0;
   pointer-events: none;
 }
@@ -1797,15 +1823,12 @@ ol {
   color: var(--ink-subtle);
   margin: 0 0.45em;
 }
-
-.join {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
 .join__visual {
   position: relative;
-  min-height: 640px;
-  border-right: 1px solid var(--rule);
+  /* The image is square; when stacked, cap its height so it doesn't fill a
+     whole phone screen. */
+  height: clamp(18rem, 70vw, 32rem);
+  border-bottom: 1px solid var(--rule);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -1818,7 +1841,7 @@ ol {
   object-position: center;
 }
 .join__text {
-  padding: 60px;
+  padding: 48px var(--page-padding-x);
   max-width: 620px;
   display: flex;
   flex-direction: column;
@@ -1853,19 +1876,17 @@ ol {
 }
 
 .about {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   border-bottom: 1px solid var(--rule);
 }
 .goals {
-  border-right: 1px solid var(--rule);
-  padding: 48px 0 0 44px;
+  border-bottom: 1px solid var(--rule);
+  padding: 48px var(--page-padding-x) 0;
 }
 .goals__intro {
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-muted);
-  padding: 0 60px 32px 44px;
+  padding: 0 0 32px;
   border-bottom: 1px solid var(--rule);
 }
 .goals__intro strong {
@@ -1874,7 +1895,7 @@ ol {
 }
 .goal {
   position: relative;
-  padding: 32px 60px 32px 44px;
+  padding: 32px 0;
   border-bottom: 1px solid var(--rule);
 }
 .goal:last-child {
@@ -1904,12 +1925,12 @@ ol {
 }
 
 .people {
-  padding: 48px 44px 0 0;
+  padding: 48px var(--page-padding-x) 0;
   display: flex;
   flex-direction: column;
 }
 .person {
-  padding: 0 44px 40px 60px;
+  padding: 0 0 40px;
   border-bottom: 1px solid var(--rule);
   margin-bottom: 40px;
 }
@@ -1919,14 +1940,15 @@ ol {
 }
 .person__head {
   display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 24px;
+  grid-template-columns: auto 1fr;
+  gap: clamp(16px, 3vw, 24px);
   align-items: center;
   margin-bottom: 20px;
 }
 .person__photo {
-  width: 140px;
-  height: 140px;
+  /* 140px on desktop, shrinking on phones so the name keeps enough room. */
+  width: clamp(80px, 20vw, 140px);
+  height: clamp(80px, 20vw, 140px);
   background: #222;
   border-radius: 4px;
   display: flex;
@@ -1964,6 +1986,52 @@ ol {
 }
 .person__bio-more:hover {
   color: var(--ink);
+}
+
+/* Two columns once there's room. 60em (960px at the default font size) is
+   set by the narrowest content: the people column, whose padding plus the
+   140px photo leaves the name too little width below this. In em so that
+   users with a larger font size get the stacked layout sooner. */
+
+@media (min-width: 60em) {
+  .join,
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .join__visual {
+    height: auto;
+    min-height: 640px;
+    border-bottom: none;
+    border-right: 1px solid var(--rule);
+  }
+
+  .join__text {
+    padding: 60px;
+  }
+
+  .goals {
+    border-bottom: none;
+    border-right: 1px solid var(--rule);
+    padding: 48px 0 0 var(--page-padding-x);
+  }
+
+  .goals__intro {
+    padding: 0 60px 32px 44px;
+  }
+
+  .goal {
+    padding: 32px 60px 32px 44px;
+  }
+
+  .people {
+    padding: 48px var(--page-padding-x) 0 0;
+  }
+
+  .person {
+    padding: 0 44px 40px 60px;
+  }
 }
 
 /* -----------------------------------------------------------------------------
