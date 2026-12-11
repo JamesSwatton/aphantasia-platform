@@ -851,7 +851,7 @@ ol {
 .heading {
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 64px;
+  font-size: clamp(2.5rem, 6vw + 1rem, 4rem);
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -1280,6 +1280,102 @@ ol {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Stacked auth pages below 60em (the home page's two-column breakpoint).
+   The grid collapses to one column and reads left column first — heading,
+   label, content — then the right column. Left-first matters on signup,
+   where the consent checkboxes in the left panel must be ticked before
+   the form can submit. The scroll panels (.brand-scroll, .info-scroll)
+   are absolutely positioned on desktop so they scroll within the grid
+   row; stacked, they flow with the page instead. */
+@media (max-width: 59.99em) {
+  .page--auth {
+    --auth-padding-x: var(--page-padding-x);
+    /* minmax(0, …) rather than 1fr, whose minimum is the widest child's
+       content: signup's view switcher would otherwise widen the column
+       past the screen edge on phones. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    /* Pack rows at the top: .page--auth still grows (flex: 1) to push the
+       footer down, and without this the spare height is shared out between
+       the rows as gaps. */
+    align-content: start;
+  }
+
+  .page--auth::before {
+    display: none;
+  }
+
+  .page--auth .page__heading {
+    padding: 32px var(--auth-padding-x);
+  }
+
+  /* Each rule repeats the desktop rule's selector so it outranks the
+     desktop grid-column/grid-row placement. */
+  .page--auth .page__heading--left {
+    grid-column: 1;
+    grid-row: auto;
+    order: 1;
+  }
+  .page--auth .page__label--left,
+  .page--auth > .view-switch {
+    grid-column: 1;
+    grid-row: auto;
+    order: 2;
+    padding-top: 32px;
+  }
+  /* Tighter spacing keeps signup's two options on one line on most phones;
+     on the narrowest they wrap rather than overflow. */
+  .page--auth > .view-switch ul {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .page--auth > .view-switch li + li::before {
+    margin-right: 10px;
+  }
+  .info-region,
+  .brand-region,
+  .signup-info-region {
+    grid-column: 1;
+    grid-row: auto;
+    order: 3;
+  }
+  .page--auth .page__heading--right {
+    grid-column: 1;
+    grid-row: auto;
+    order: 4;
+    border-top: 1px solid var(--rule);
+  }
+  .page--auth .page__label--right {
+    grid-column: 1;
+    grid-row: auto;
+    order: 5;
+    padding-top: 32px;
+  }
+  .form-region,
+  .message-region,
+  .login-region,
+  .signup-region {
+    grid-column: 1;
+    grid-row: auto;
+    order: 6;
+  }
+
+  .brand-region,
+  .signup-info-region {
+    position: static;
+    overflow: visible;
+  }
+  .brand-scroll,
+  .info-scroll {
+    position: static;
+    overflow: visible;
+  }
+  /* Nothing scrolls inside the panel any more, so no fade is needed. */
+  .signup-info-region .scroll-fade {
+    display: none;
+  }
 }
 
 /* -----------------------------------------------------------------------------
