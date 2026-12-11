@@ -1330,6 +1330,12 @@ ol {
   .page--auth > .view-switch ul {
     flex-wrap: wrap;
     gap: 10px;
+    /* Indent by the dot's width + gap, and pull the dot back into it, so a
+       wrapped line starts under the first option's text, not the dot. */
+    padding-left: 20px;
+  }
+  .page--auth > .view-switch ul::before {
+    margin-left: -20px;
   }
   .page--auth > .view-switch li + li::before {
     margin-right: 10px;
