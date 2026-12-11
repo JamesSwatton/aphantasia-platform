@@ -191,6 +191,10 @@
       }
     });
     document.querySelector('.info-scroll').scrollTop = 0;
+    // Stacked (phones), the panel sits far above the form, so the form's
+    // "Consent Form" link would otherwise switch it out of sight.
+    var viewSwitch = document.querySelector('.view-switch');
+    if (viewSwitch.getBoundingClientRect().top < 0) viewSwitch.scrollIntoView();
   }
 
   navLinks.forEach(function(link) {
