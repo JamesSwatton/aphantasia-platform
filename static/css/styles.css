@@ -262,9 +262,13 @@ ol {
    sticking. Used on the landing page, where a fixed header would compete with
    the full-height hero; here the topbar is meant to scroll off as the visitor
    moves into the page. (A static topbar also has no use for the .is-scrolled
-   shadow, so such pages simply omit the scroll listener.) */
+   shadow, so such pages simply omit the scroll listener.)
+
+   relative rather than static: it still scrolls away with the page, but is
+   a positioning context for the collapsible menu dropdown below it, and the
+   z-index above applies so that dropdown sits over the hero. */
 .topbar--static {
-  position: static;
+  position: relative;
 }
 
 /* Shadow appears once the page is scrolled away from the top, so the topbar
@@ -281,7 +285,7 @@ ol {
 .topbar__brand {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.375rem, 1vw + 1rem, 1.875rem);
+  font-size: clamp(1.25rem, 1vw + 1rem, 1.875rem);
   letter-spacing: 0;
   color: var(--ink);
   text-decoration: none;
@@ -292,6 +296,176 @@ ol {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Collapsible topbar (.topbar--collapsible, currently the landing page only).
+
+   Above 40em the menu links sit inline beside the primary action, as normal.
+   Below it, they move into a dropdown that emerges from under the topbar,
+   opened by the burger button; the primary action (Sign up) stays visible.
+   The dropdown styles are gated on .topbar--js, which the page's script adds,
+   so without JS the toggle stays hidden and the links stay inline. */
+
+.topbar__menu {
+  display: flex;
+  gap: 12px;
+}
+
+.topbar__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.topbar__toggle:hover {
+  background: var(--ink);
+  color: var(--bg-page);
+}
+
+/* Burger icon: the middle bar plus ::before/::after above and below it. When
+   open, the middle bar disappears and the outer two rotate into an X. */
+
+.topbar__toggle-icon,
+.topbar__toggle-icon::before,
+.topbar__toggle-icon::after {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.topbar__toggle-icon {
+  position: relative;
+}
+
+.topbar__toggle-icon::before,
+.topbar__toggle-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.topbar__toggle-icon::before {
+  top: -5px;
+}
+
+.topbar__toggle-icon::after {
+  top: 5px;
+}
+
+.topbar__toggle[aria-expanded="true"] .topbar__toggle-icon {
+  background: transparent;
+}
+
+.topbar__toggle[aria-expanded="true"] .topbar__toggle-icon::before {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.topbar__toggle[aria-expanded="true"] .topbar__toggle-icon::after {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+@media (max-width: 39.99em) {
+  /* Brand + Sign up + toggle don't fit on one line on phones, so keep them
+     on one row and let the brand wordmark wrap onto two lines instead. */
+  .topbar--js {
+    flex-wrap: nowrap;
+  }
+
+  .topbar--js .topbar__brand {
+    white-space: normal;
+    text-wrap: balance; /* "Phantasia / Research Hub", not a lone "Hub" */
+    line-height: 1.1;
+  }
+
+  .topbar--js .topbar__actions {
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .topbar--js .topbar__actions > .btn {
+    padding: 0 16px;
+  }
+
+  /* Visually after Sign up, though first in the DOM so that tabbing from
+     the toggle goes straight into the menu it opened. */
+  .topbar--js .topbar__toggle {
+    display: inline-flex;
+    order: 1;
+  }
+
+  /* Full-width row directly under the topbar's bottom border, which slides
+     down from behind the bar. Closed, it is translated up by its own height
+     and its top is clipped by the same amount; both transition together, so
+     the visible part always starts at the bar's bottom edge and the row
+     never shows over the bar itself. visibility: hidden keeps the closed
+     links out of the tab order, delayed so the closing slide plays first. */
+  .topbar--js .topbar__menu {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    right: 0;
+    gap: 0;
+    background: var(--bg-page);
+    border-bottom: 1px solid var(--rule);
+    transform: translateY(-100%);
+    clip-path: inset(100% 0 0 0);
+    visibility: hidden;
+    transition:
+      transform 0.3s ease,
+      clip-path 0.3s ease,
+      visibility 0s linear 0.3s;
+  }
+
+  .topbar--js.is-open .topbar__menu {
+    transform: none;
+    clip-path: inset(0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* Inside the dropdown the links drop their pill styling and become two
+     plain halves split by a full-height rule, echoing the column dividers
+     of the Join and About sections. */
+  .topbar--js .topbar__menu .btn {
+    flex: 1;
+    justify-content: flex-start;
+    min-height: 56px;
+    padding: 0 var(--page-padding-x);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+
+  .topbar--js .topbar__menu .btn + .btn {
+    border-left: 1px solid var(--rule);
+  }
+
+  /* Whole half fills on hover, inverted like .btn--outline's hover. */
+  .topbar--js .topbar__menu .btn:hover {
+    background: var(--ink);
+    color: var(--bg-page);
+  }
+
+  .topbar--js .topbar__menu .btn:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 /* -----------------------------------------------------------------------------
@@ -1767,7 +1941,7 @@ ol {
      --hero-bg-scale: image width relative to the hero on wide screens.
      --hero-bg-min:   the smallest the image is allowed to get. */
   --hero-bg-scale: 100%;
-  --hero-bg-min: 800px;
+  --hero-bg-min: 600px;
 
   position: absolute;
   top: 50%;
