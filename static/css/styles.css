@@ -77,6 +77,8 @@
   /* Type */
   --font-display: "Quattrocento", Georgia, serif;
   --font-body: "Helvetica", -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Paragraph text size, shared so body copy matches across sections. */
+  --text-body: 0.9375rem;
 
   /* Spacing */
   --content-spacing: 64px;
@@ -177,7 +179,8 @@ ol {
 
 /* Page-edge horizontal padding used by topbar, footer, and most page rows. */
 :root {
-  --page-padding-x: 44px;
+  /* Fluid: 16px on small phones, growing with the viewport to 44px. */
+  --page-padding-x: clamp(16px, 4vw, 44px);
 
   /* Topbar height = 40px content (avatar/button) + 16px*2 padding = 72px.
      Pages that pin something beneath the sticky topbar (e.g. the survey's
@@ -234,8 +237,10 @@ ol {
 
 .topbar {
   display: flex;
+  flex-wrap: wrap; /* actions drop below the brand on narrow screens */
   align-items: center;
   justify-content: space-between;
+  gap: 12px 24px;
   padding: 16px var(--page-padding-x);
   /* Locks the topbar to its full height (16px padding + 40px .btn/.avatar
      content) even when topbar_nav is empty (e.g. the exit survey page),
@@ -259,9 +264,13 @@ ol {
    sticking. Used on the landing page, where a fixed header would compete with
    the full-height hero; here the topbar is meant to scroll off as the visitor
    moves into the page. (A static topbar also has no use for the .is-scrolled
-   shadow, so such pages simply omit the scroll listener.) */
+   shadow, so such pages simply omit the scroll listener.)
+
+   relative rather than static: it still scrolls away with the page, but is
+   a positioning context for the collapsible menu dropdown below it, and the
+   z-index above applies so that dropdown sits over the hero. */
 .topbar--static {
-  position: static;
+  position: relative;
 }
 
 /* Shadow appears once the page is scrolled away from the top, so the topbar
@@ -278,16 +287,187 @@ ol {
 .topbar__brand {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 30px;
+  font-size: clamp(1.25rem, 1vw + 1rem, 1.875rem);
   letter-spacing: 0;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .topbar__actions {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Collapsible topbar (.topbar--collapsible, currently the landing page only).
+
+   Above 40em the menu links sit inline beside the primary action, as normal.
+   Below it, they move into a dropdown that emerges from under the topbar,
+   opened by the burger button; the primary action (Sign up) stays visible.
+   The dropdown styles are gated on .topbar--js, which the page's script adds,
+   so without JS the toggle stays hidden and the links stay inline. */
+
+.topbar__menu {
+  display: flex;
+  gap: 12px;
+}
+
+.topbar__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.topbar__toggle:hover {
+  background: var(--ink);
+  color: var(--bg-page);
+}
+
+/* Burger icon: the middle bar plus ::before/::after above and below it. When
+   open, the middle bar disappears and the outer two rotate into an X. */
+
+.topbar__toggle-icon,
+.topbar__toggle-icon::before,
+.topbar__toggle-icon::after {
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.topbar__toggle-icon {
+  position: relative;
+}
+
+.topbar__toggle-icon::before,
+.topbar__toggle-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.topbar__toggle-icon::before {
+  top: -5px;
+}
+
+.topbar__toggle-icon::after {
+  top: 5px;
+}
+
+.topbar__toggle[aria-expanded="true"] .topbar__toggle-icon {
+  background: transparent;
+}
+
+.topbar__toggle[aria-expanded="true"] .topbar__toggle-icon::before {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.topbar__toggle[aria-expanded="true"] .topbar__toggle-icon::after {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+@media (max-width: 39.99em) {
+  /* Brand + Sign up + toggle don't fit on one line on phones, so keep them
+     on one row and let the brand wordmark wrap onto two lines instead. */
+  .topbar--js {
+    flex-wrap: nowrap;
+  }
+
+  .topbar--js .topbar__brand {
+    white-space: normal;
+    text-wrap: balance; /* "Phantasia / Research Hub", not a lone "Hub" */
+    line-height: 1.1;
+  }
+
+  .topbar--js .topbar__actions {
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .topbar--js .topbar__actions > .btn {
+    padding: 0 16px;
+  }
+
+  /* Visually after Sign up, though first in the DOM so that tabbing from
+     the toggle goes straight into the menu it opened. */
+  .topbar--js .topbar__toggle {
+    display: inline-flex;
+    order: 1;
+  }
+
+  /* Full-width row directly under the topbar's bottom border, which slides
+     down from behind the bar. Closed, it is translated up by its own height
+     and its top is clipped by the same amount; both transition together, so
+     the visible part always starts at the bar's bottom edge and the row
+     never shows over the bar itself. visibility: hidden keeps the closed
+     links out of the tab order, delayed so the closing slide plays first. */
+  .topbar--js .topbar__menu {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    right: 0;
+    gap: 0;
+    background: var(--bg-page);
+    border-bottom: 1px solid var(--rule);
+    transform: translateY(-100%);
+    clip-path: inset(100% 0 0 0);
+    visibility: hidden;
+    transition:
+      transform 0.3s ease,
+      clip-path 0.3s ease,
+      visibility 0s linear 0.3s;
+  }
+
+  .topbar--js.is-open .topbar__menu {
+    transform: none;
+    clip-path: inset(0);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* Inside the dropdown the links drop their pill styling and become two
+     plain halves split by a full-height rule, echoing the column dividers
+     of the Join and About sections. */
+  .topbar--js .topbar__menu .btn {
+    flex: 1;
+    justify-content: flex-start;
+    min-height: 56px;
+    padding: 0 var(--page-padding-x);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+
+  .topbar--js .topbar__menu .btn + .btn {
+    border-left: 1px solid var(--rule);
+  }
+
+  /* Whole half fills on hover, inverted like .btn--outline's hover. */
+  .topbar--js .topbar__menu .btn:hover {
+    background: var(--ink);
+    color: var(--bg-page);
+  }
+
+  .topbar--js .topbar__menu .btn:focus-visible {
+    outline-offset: -4px;
+  }
 }
 
 /* -----------------------------------------------------------------------------
@@ -309,6 +489,8 @@ ol {
   margin-top: auto;
 
   display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
   justify-content: space-between;
   align-items: center;
   padding: 16px var(--page-padding-x);
@@ -316,7 +498,7 @@ ol {
   color: var(--ink);
 }
 .footer__contact {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink);
   text-decoration: none;
 }
@@ -336,15 +518,19 @@ ol {
    present (signed-in pages) rendered a hair taller than topbars with only
    buttons (home, auth pages), since the two elements' heights weren't
    actually guaranteed to match.
+
+   min-height rather than height: still exactly 40px at the default font
+   size, but lets the button grow if the user has a larger browser font size
+   set (font sizes are in rem), rather than the label overflowing.
    ----------------------------------------------------------------------------- */
 
 .btn {
-  height: 40px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 0 24px;
   border-radius: var(--radius-pill);
   cursor: pointer;
@@ -1726,25 +1912,51 @@ ol {
 
    Page-specific to home.html — hero, "join the study" split section, and
    the "about" section (research goals + researcher profiles).
+
+   .join and .about are stacked by default (normal block flow) and become
+   two side-by-side columns at the 60em breakpoint at the end of this section.
+   The base rules below describe the stacked layout; the media query swaps in
+   the column dividers and the asymmetric desktop padding.
    ----------------------------------------------------------------------------- */
 
+:root {
+  /* Max width of the Join text block (padding included). When stacked, the
+     About section's text is capped to the same width so they line up. */
+  --home-text-max: 620px;
+}
 .hero {
   position: relative;
-  height: calc(100vh - var(--topbar-h) + 2px);
-  min-height: 640px;
-  padding: 64px var(--page-padding-x);
+  /* At least one screen tall, but grows with its content: on narrow screens
+     the wrapped title and list are taller than the viewport, and a fixed
+     height with overflow: hidden would clip them. svh (with a vh fallback)
+     avoids mobile browser toolbars making it overshoot. */
+  min-height: calc(100vh - var(--topbar-h) + 2px);
+  min-height: calc(100svh - var(--topbar-h) + 2px);
+  padding: clamp(40px, 6vw, 64px) var(--page-padding-x);
+  gap: 48px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 .hero__bg {
+  /* The image scales with the hero's width until it reaches a minimum size,
+     then stays that size and the overflow is cropped equally on each side
+     (the hero has overflow: hidden). Its edges fade to black, so any space
+     above/below it on tall screens blends into the page background.
+
+     --hero-bg-scale: image width relative to the hero on wide screens.
+     --hero-bg-min:   the smallest the image is allowed to get. */
+  --hero-bg-scale: 100%;
+  --hero-bg-min: 600px;
+
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
+  top: 50%;
+  left: 50%;
+  width: max(var(--hero-bg-scale), var(--hero-bg-min));
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
   z-index: 0;
   pointer-events: none;
 }
@@ -1755,7 +1967,7 @@ ol {
 .hero__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 54px;
+  font-size: clamp(2rem, 3vw + 1rem, 3.375rem);
   line-height: 1.15;
   letter-spacing: -0.01em;
   max-width: 18ch;
@@ -1769,7 +1981,7 @@ ol {
   gap: 18px;
   padding: 16px 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-  font-size: 20px;
+  font-size: clamp(1.0625rem, 0.5vw + 0.875rem, 1.25rem);
 }
 .feature-list__dot {
   width: 12px;
@@ -1782,7 +1994,7 @@ ol {
 .section-header {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 40px;
+  font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
   letter-spacing: -0.005em;
   padding: 16px var(--page-padding-x);
   border-top: 1px solid var(--rule);
@@ -1790,17 +2002,14 @@ ol {
 }
 .section-header__sep {
   color: var(--ink-subtle);
-  margin: 0 18px;
-}
-
-.join {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  margin: 0 0.45em;
 }
 .join__visual {
   position: relative;
-  min-height: 640px;
-  border-right: 1px solid var(--rule);
+  /* The image is square; when stacked, cap its height so it doesn't fill a
+     whole phone screen. */
+  height: clamp(18rem, 70vw, 32rem);
+  border-bottom: 1px solid var(--rule);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -1813,14 +2022,14 @@ ol {
   object-position: center;
 }
 .join__text {
-  padding: 60px;
-  max-width: 620px;
+  padding: 48px var(--page-padding-x);
+  max-width: var(--home-text-max);
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 .join__text p {
-  font-size: 15px;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
 }
@@ -1835,7 +2044,7 @@ ol {
   margin: 4px 0;
   padding-left: 20px;
   color: var(--ink-muted);
-  font-size: 15px;
+  font-size: var(--text-body);
   line-height: 1.6;
   list-style: disc;
 }
@@ -1848,20 +2057,27 @@ ol {
 }
 
 .about {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   border-bottom: 1px solid var(--rule);
 }
 .goals {
-  border-right: 1px solid var(--rule);
-  padding: 48px 0 0 44px;
+  border-bottom: 1px solid var(--rule);
+  padding: 48px var(--page-padding-x) 0;
 }
 .goals__intro {
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
-  padding: 0 60px 32px 44px;
+  padding: 0 0 32px;
   border-bottom: 1px solid var(--rule);
+}
+
+/* Stacked: same text width as .join__text (whose max-width includes its
+   side padding, hence subtracting it here). Reset in the two-column layout. */
+
+.goals__intro,
+.goal,
+.person {
+  max-width: calc(var(--home-text-max) - 2 * var(--page-padding-x));
 }
 .goals__intro strong {
   color: var(--ink);
@@ -1869,7 +2085,7 @@ ol {
 }
 .goal {
   position: relative;
-  padding: 32px 60px 32px 44px;
+  padding: 32px 0;
   border-bottom: 1px solid var(--rule);
 }
 .goal:last-child {
@@ -1883,7 +2099,7 @@ ol {
 }
 .goal__number {
   font-family: var(--font-body);
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 400;
 }
 .goal__marker {
@@ -1893,18 +2109,18 @@ ol {
   background: var(--ink);
 }
 .goal p {
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
 }
 
 .people {
-  padding: 48px 44px 0 0;
+  padding: 48px var(--page-padding-x) 0;
   display: flex;
   flex-direction: column;
 }
 .person {
-  padding: 0 44px 40px 60px;
+  padding: 0 0 40px;
   border-bottom: 1px solid var(--rule);
   margin-bottom: 40px;
 }
@@ -1914,51 +2130,130 @@ ol {
 }
 .person__head {
   display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 24px;
+  grid-template-columns: auto 1fr;
+  gap: clamp(16px, 3vw, 24px);
   align-items: center;
   margin-bottom: 20px;
 }
 .person__photo {
-  width: 140px;
-  height: 140px;
+  /* Stacked: up to 160px, scaling down on phones so the name keeps enough
+     room beside it. 140px in the two-column layout. */
+  width: clamp(100px, 30vw, 160px);
+  height: clamp(100px, 30vw, 160px);
   background: #222;
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 1.75rem;
   color: var(--ink-muted);
   font-weight: 400;
+  overflow: hidden;
+}
+.person__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .person__name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 30px;
+  font-size: clamp(1.5rem, 1vw + 1rem, 1.875rem);
 }
 .person__title {
-  font-size: 13px;
+  font-size: var(--text-body);
+  font-weight: 700;
+  font-style: italic;
   color: var(--ink-muted);
   margin-bottom: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .person__bio {
-  font-size: 13px;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
-  margin-bottom: 12px;
 }
-.person__bio:last-child {
-  margin-bottom: 0;
+
+/* Spacing between bios as a top margin (rather than bottom margin + a
+   :last-child reset) so paragraphs hidden by the "more" toggle leave no gap. */
+.person__bio + .person__bio {
+  margin-top: 12px;
 }
+
+/* "more" / "less" toggle added by the page script to bios over the word
+   limit. A <button>, styled to read as an inline link. */
 .person__bio-more {
+  margin-left: 0.25em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   color: var(--ink-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 .person__bio-more:hover {
   color: var(--ink);
+}
+
+/* Two columns once there's room. 60em (960px at the default font size) is
+   set by the narrowest content: the people column, whose padding plus the
+   140px photo leaves the name too little width below this. In em so that
+   users with a larger font size get the stacked layout sooner. */
+
+@media (min-width: 60em) {
+  .join,
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .join__visual {
+    height: auto;
+    min-height: 640px;
+    border-bottom: none;
+    border-right: 1px solid var(--rule);
+  }
+
+  .join__text {
+    padding: 60px;
+  }
+
+  .goals {
+    border-bottom: none;
+    border-right: 1px solid var(--rule);
+    padding: 48px 0 0 var(--page-padding-x);
+  }
+
+  .goals__intro {
+    padding: 0 60px 32px 44px;
+  }
+
+  .goals__intro,
+  .goal,
+  .person {
+    max-width: none;
+  }
+
+  .goal {
+    padding: 32px 60px 32px 44px;
+  }
+
+  .people {
+    padding: 48px var(--page-padding-x) 0 0;
+  }
+
+  .person {
+    padding: 0 44px 40px 60px;
+  }
+
+  .person__photo {
+    width: 140px;
+    height: 140px;
+  }
 }
 
 /* -----------------------------------------------------------------------------

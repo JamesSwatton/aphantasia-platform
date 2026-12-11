@@ -3,18 +3,30 @@
 {% block title %}Phantasia Research Hub{% endblock %}
 {% block html_attrs %}data-theme="dark"{% endblock %}
 {% block viewport %}width=device-width, initial-scale=1.0{% endblock %}
-{% block topbar_class %}topbar--static{% endblock %}
+{% block topbar_class %}topbar--static topbar--collapsible{% endblock %}
 {% block topbar_nav %}
-    <a href="#about" class="btn btn--outline">About</a>
+    <button type="button"
+            class="topbar__toggle"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="topbar-menu">
+        <span class="topbar__toggle-icon"></span>
+    </button>
+    <div class="topbar__menu" id="topbar-menu">
+        <a href="#about" class="btn btn--outline">About</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard:participant_dashboard' %}"
+               class="btn btn--outline">Dashboard</a>
+        {% else %}
+            <a href="{% url 'account_login' %}" class="btn btn--outline">Login</a>
+        {% endif %}
+    </div>
     {% if user.is_authenticated %}
-        <a href="{% url 'dashboard:participant_dashboard' %}"
-           class="btn btn--outline">Dashboard</a>
         <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
             {% csrf_token %}
             <button type="submit" class="btn btn--primary">Log out</button>
         </form>
     {% else %}
-        <a href="{% url 'account_login' %}" class="btn btn--outline">Login</a>
         <a href="{% url 'account_signup' %}" class="btn btn--primary">Sign up</a>
     {% endif %}
 {% endblock %}
@@ -40,7 +52,7 @@
     <h2 class="section-header">Join the study</h2>
     <section class="join">
         <div class="join__visual">
-            <img src="{% static 'images/join-cloud.jpg' %}" alt="" />
+            <img src="{% static 'images/join-cloud-crop.jpg' %}" alt="" />
         </div>
         <div class="join__text">
             <p>
@@ -134,7 +146,10 @@
         <div class="people">
             <article class="person">
                 <div class="person__head">
-                    <div class="person__photo">AZ</div>
+                    <div class="person__photo">
+                        <img src="{% static 'images/adam-zeman.jpg' %}"
+                             alt="headshot of Professor Adam Zeman" />
+                    </div>
                     <h3 class="person__name">Professor Adam Zeman</h3>
                 </div>
                 <p class="person__title">Professor of Cognitive and Behavioural Neurology at University of Exeter Medical School.</p>
@@ -149,13 +164,26 @@
                 <p class="person__bio">
                     His specialised clinical work is in cognitive and behavioural
                     neurology, including neurological disorders of sleep. His research
-                    interests include amnesia …
-                    <a href="#" class="person__bio-more">more</a>
+                    interests include amnesia associated with epilepsy and disorders of
+                    visual imagery. He has a background interest in the science and
+                    philosophy of consciousness, publishing a wide-ranging review of the
+                    field in Brain (2001) and an accessible introduction to the subject,
+                    intended for a general readership (Consciousness: a user’s guide,
+                    Yale University Press, 2002). He has written an introduction to the
+                    brain for the general reader, ‘A Portrait of the Brain’ (Yale,
+                    2008), and edited ‘Epilepsy and Memory’ (OUP, 2012) with Marilyn
+                    Jones-Gotman and Narinder Kapur. His most recent book is The Shape
+                    of Things Unseen – a new science of imagination (Bloomsbury, 2025).
+                    He was Chairman of the British Neuropsychiatry Association from
+                    2007-2011.
                 </p>
             </article>
             <article class="person">
                 <div class="person__head">
-                    <div class="person__photo">BD</div>
+                    <div class="person__photo">
+                        <img src="{% static 'images/berengere-digard.png' %}"
+                             alt="headshot of Dr Bérengère Digard" />
+                    </div>
                     <h3 class="person__name">Dr Bérengère Digard</h3>
                 </div>
                 <p class="person__title">
@@ -166,12 +194,203 @@
                     Université Claude Bernard Lyon 1, before completing a PhD in
                     Psychiatry at the University of Edinburgh under the supervision of
                     Prof. Sue Fletcher-Watson, Dr Andrew Stanfield, and Prof. Antonella
-                    Sorace. Her research so far has focused on the cognitive profiles
-                    and lived experiences of neurodiversity, in particular autism, with
-                    her PhD thesis researching bilingualism in autism …
-                    <a href="#" class="person__bio-more">more</a>
+                    Sorace.
+                </p>
+                <p class="person__bio">
+                    Her research so far has focused on the cognitive profiles and lived
+                    experiences of neurodiversity, in particular autism, with her PhD
+                    thesis researching bilingualism in autism.
                 </p>
             </article>
         </div>
     </section>
+{% endblock %}
+{% block extra_js %}
+    <script>
+      // Collapsible topbar: below 40em, About/Login move into a dropdown
+      // under the topbar, opened by the burger button. Without JS the
+      // topbar--js class is never added, so the links simply stay visible.
+      (function () {
+        var topbar = document.querySelector(".topbar--collapsible");
+        if (!topbar) return;
+        var toggle = topbar.querySelector(".topbar__toggle");
+        var menu = document.getElementById(toggle.getAttribute("aria-controls"));
+        topbar.classList.add("topbar--js");
+
+        function isOpen() {
+          return toggle.getAttribute("aria-expanded") === "true";
+        }
+        function setOpen(open) {
+          toggle.setAttribute("aria-expanded", String(open));
+          topbar.classList.toggle("is-open", open);
+        }
+
+        toggle.addEventListener("click", function () {
+          setOpen(!isOpen());
+        });
+        // Close after choosing a link (About only scrolls the page, so the
+        // menu would otherwise stay open over the content).
+        menu.addEventListener("click", function (e) {
+          if (e.target.closest("a")) setOpen(false);
+        });
+        document.addEventListener("click", function (e) {
+          if (isOpen() && !topbar.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && isOpen()) {
+            setOpen(false);
+            toggle.focus();
+          }
+        });
+        // Reset if the window is widened past the breakpoint while open.
+        window.matchMedia("(min-width: 40em)").addEventListener("change", function (e) {
+          if (e.matches) setOpen(false);
+        });
+      })();
+
+      // Person bios: in the two-column layout (60em+, the same breakpoint as
+      // the CSS), show the first BIO_WORDS words (counted across all of a
+      // person's .person__bio paragraphs), then "… more", which reveals the
+      // rest and becomes "less". When stacked, the full text shows with no
+      // toggle. Bios at or under the limit are left alone, and without JS the
+      // full text simply shows.
+      (function () {
+        var BIO_WORDS = 80;
+
+        document.querySelectorAll(".person").forEach(function (person) {
+          var bios = person.querySelectorAll(".person__bio");
+
+          // Find the end of word BIO_WORDS: which paragraph, text node and
+          // character offset it falls at.
+          var count = 0;
+          var cut = null;
+          for (var i = 0; i < bios.length && !cut; i++) {
+            var walker = document.createTreeWalker(
+              bios[i],
+              NodeFilter.SHOW_TEXT,
+            );
+            var node;
+            while (!cut && (node = walker.nextNode())) {
+              var words = /\S+/g;
+              var match;
+              while ((match = words.exec(node.data))) {
+                if (++count === BIO_WORDS) {
+                  cut = {
+                    index: i,
+                    node: node,
+                    offset: match.index + match[0].length,
+                  };
+                  break;
+                }
+              }
+            }
+          }
+          if (!cut) return;
+
+          // Everything after the cut: the rest of that paragraph (moved into
+          // a span), plus any whole paragraphs that follow it.
+          var para = bios[cut.index];
+          var later = Array.prototype.slice.call(bios, cut.index + 1);
+          var range = document.createRange();
+          range.setStart(cut.node, cut.offset);
+          range.setEnd(para, para.childNodes.length);
+          if (!range.toString().trim() && !later.length) return;
+
+          var rest = document.createElement("span");
+          rest.appendChild(range.extractContents());
+          var ellipsis = document.createElement("span");
+          ellipsis.textContent = " …";
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "person__bio-more";
+          para.appendChild(ellipsis);
+          para.appendChild(rest);
+
+          // Wrap the bios so their combined height can be animated.
+          var wrapper = document.createElement("div");
+          wrapper.className = "person__bios";
+          person.insertBefore(wrapper, bios[0]);
+          bios.forEach(function (p) {
+            wrapper.appendChild(p);
+          });
+
+          var reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          );
+          var expanded = false;
+          var animation = null;
+
+          // Show or hide the text after the cut, with the button at the end
+          // of whatever is showing.
+          function showRest(show) {
+            rest.hidden = !show;
+            ellipsis.hidden = show;
+            later.forEach(function (p) {
+              p.hidden = !show;
+            });
+            var end = show && later.length ? later[later.length - 1] : para;
+            var hadFocus = document.activeElement === button;
+            end.appendChild(button);
+            if (hadFocus) button.focus(); // moving it in the DOM drops focus
+          }
+
+          // Same 0.3s ease as the topbar menu: the wrapper's height animates
+          // between the two states while clipping its content, so the text is
+          // revealed (or covered) from the top down. When collapsing, the full
+          // text stays showing until the height has finished shrinking.
+          function toggle() {
+            // Measured first: before cancelling, so a mid-animation click
+            // reverses smoothly from the current height, and before the label
+            // changes, since "more"/"less" can differ by a wrapped line.
+            var from = wrapper.getBoundingClientRect().height;
+            expanded = !expanded;
+            button.setAttribute("aria-expanded", String(expanded));
+            button.textContent = expanded ? "less" : "more";
+
+            if (animation) {
+              animation.onfinish = null;
+              animation.cancel();
+              animation = null;
+            }
+            wrapper.style.overflow = "";
+            showRest(expanded);
+            var to = wrapper.getBoundingClientRect().height;
+            if (reduceMotion.matches || from === to) return;
+            if (!expanded) showRest(true);
+
+            wrapper.style.overflow = "hidden";
+            animation = wrapper.animate(
+              { height: [from + "px", to + "px"] },
+              { duration: 300, easing: "ease" },
+            );
+            animation.onfinish = function () {
+              animation = null;
+              wrapper.style.overflow = "";
+              if (!expanded) showRest(false);
+            };
+          }
+
+          // Two columns: collapsed, with the toggle. Stacked: full text and
+          // no toggle. Re-run when the window crosses the breakpoint.
+          var columns = window.matchMedia("(min-width: 60em)");
+          function applyLayout() {
+            if (animation) {
+              animation.onfinish = null;
+              animation.cancel();
+              animation = null;
+              wrapper.style.overflow = "";
+            }
+            expanded = false;
+            button.setAttribute("aria-expanded", "false");
+            button.textContent = "more";
+            button.hidden = !columns.matches;
+            showRest(!columns.matches);
+          }
+
+          button.addEventListener("click", toggle);
+          columns.addEventListener("change", applyLayout);
+          applyLayout();
+        });
+      })();
+    </script>
 {% endblock %}
