@@ -2047,6 +2047,10 @@ ol {
      (the hero has overflow: hidden). Its edges fade to black, so any space
      above/below it on tall screens blends into the page background.
 
+     Its height is also capped at the hero's (max-height: 100%), so on wide
+     screens it fits rather than overflowing top and bottom; object-fit:
+     contain scales the picture down within that box instead of squashing it.
+
      --hero-bg-scale: image width relative to the hero on wide screens.
      --hero-bg-min:   the smallest the image is allowed to get. */
   --hero-bg-scale: 100%;
@@ -2058,6 +2062,8 @@ ol {
   width: max(var(--hero-bg-scale), var(--hero-bg-min));
   height: auto;
   max-width: none;
+  max-height: 100%;
+  object-fit: contain;
   transform: translate(-50%, -50%);
   z-index: 0;
   pointer-events: none;
