@@ -2148,6 +2148,13 @@ ol {
   font-size: 1.75rem;
   color: var(--ink-muted);
   font-weight: 400;
+  overflow: hidden;
+}
+.person__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .person__name {
   font-family: var(--font-display);
