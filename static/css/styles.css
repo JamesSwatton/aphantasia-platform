@@ -177,7 +177,8 @@ ol {
 
 /* Page-edge horizontal padding used by topbar, footer, and most page rows. */
 :root {
-  --page-padding-x: 44px;
+  /* Fluid: 16px on small phones, growing with the viewport to 44px. */
+  --page-padding-x: clamp(16px, 4vw, 44px);
 
   /* Topbar height = 40px content (avatar/button) + 16px*2 padding = 72px.
      Pages that pin something beneath the sticky topbar (e.g. the survey's
@@ -278,7 +279,7 @@ ol {
 .topbar__brand {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 30px;
+  font-size: clamp(1.375rem, 1vw + 1rem, 1.875rem);
   letter-spacing: 0;
   color: var(--ink);
   text-decoration: none;
@@ -316,7 +317,7 @@ ol {
   color: var(--ink);
 }
 .footer__contact {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink);
   text-decoration: none;
 }
@@ -336,15 +337,19 @@ ol {
    present (signed-in pages) rendered a hair taller than topbars with only
    buttons (home, auth pages), since the two elements' heights weren't
    actually guaranteed to match.
+
+   min-height rather than height: still exactly 40px at the default font
+   size, but lets the button grow if the user has a larger browser font size
+   set (font sizes are in rem), rather than the label overflowing.
    ----------------------------------------------------------------------------- */
 
 .btn {
-  height: 40px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 0 24px;
   border-radius: var(--radius-pill);
   cursor: pointer;
@@ -1755,7 +1760,7 @@ ol {
 .hero__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 54px;
+  font-size: clamp(2rem, 3vw + 1rem, 3.375rem);
   line-height: 1.15;
   letter-spacing: -0.01em;
   max-width: 18ch;
@@ -1769,7 +1774,7 @@ ol {
   gap: 18px;
   padding: 16px 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-  font-size: 20px;
+  font-size: clamp(1.0625rem, 0.5vw + 0.875rem, 1.25rem);
 }
 .feature-list__dot {
   width: 12px;
@@ -1782,7 +1787,7 @@ ol {
 .section-header {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 40px;
+  font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
   letter-spacing: -0.005em;
   padding: 16px var(--page-padding-x);
   border-top: 1px solid var(--rule);
@@ -1790,7 +1795,7 @@ ol {
 }
 .section-header__sep {
   color: var(--ink-subtle);
-  margin: 0 18px;
+  margin: 0 0.45em;
 }
 
 .join {
@@ -1820,7 +1825,7 @@ ol {
   gap: 20px;
 }
 .join__text p {
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-muted);
 }
@@ -1835,7 +1840,7 @@ ol {
   margin: 4px 0;
   padding-left: 20px;
   color: var(--ink-muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   list-style: disc;
 }
@@ -1857,7 +1862,7 @@ ol {
   padding: 48px 0 0 44px;
 }
 .goals__intro {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-muted);
   padding: 0 60px 32px 44px;
@@ -1883,7 +1888,7 @@ ol {
 }
 .goal__number {
   font-family: var(--font-body);
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 400;
 }
 .goal__marker {
@@ -1893,7 +1898,7 @@ ol {
   background: var(--ink);
 }
 .goal p {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-muted);
 }
@@ -1928,23 +1933,23 @@ ol {
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 1.75rem;
   color: var(--ink-muted);
   font-weight: 400;
 }
 .person__name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 30px;
+  font-size: clamp(1.5rem, 1vw + 1rem, 1.875rem);
 }
 .person__title {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
   margin-bottom: 14px;
   line-height: 1.5;
 }
 .person__bio {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--ink-muted);
   margin-bottom: 12px;
