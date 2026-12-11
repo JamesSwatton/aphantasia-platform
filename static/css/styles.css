@@ -2136,9 +2136,10 @@ ol {
   margin-bottom: 20px;
 }
 .person__photo {
-  /* 140px on desktop, shrinking on phones so the name keeps enough room. */
-  width: clamp(80px, 20vw, 140px);
-  height: clamp(80px, 20vw, 140px);
+  /* Stacked: up to 160px, scaling down on phones so the name keeps enough
+     room beside it. 140px in the two-column layout. */
+  width: clamp(100px, 30vw, 160px);
+  height: clamp(100px, 30vw, 160px);
   background: #222;
   border-radius: 4px;
   display: flex;
@@ -2247,6 +2248,11 @@ ol {
 
   .person {
     padding: 0 44px 40px 60px;
+  }
+
+  .person__photo {
+    width: 140px;
+    height: 140px;
   }
 }
 
