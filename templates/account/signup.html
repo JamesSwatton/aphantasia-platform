@@ -4,7 +4,6 @@
 {% load consent_tags %}
 {% load markdown_extras %}
 {% block title %}Sign up — Phantasia Research Hub{% endblock %}
-{% block viewport %}width=1200{% endblock %}
 {% block topbar_class %}topbar--static{% endblock %}
 {% block topbar_nav %}
     <a href="{% url 'account_login' %}" class="btn btn--outline">Login</a>
@@ -192,6 +191,10 @@
       }
     });
     document.querySelector('.info-scroll').scrollTop = 0;
+    // Stacked (phones), the panel sits far above the form, so the form's
+    // "Consent Form" link would otherwise switch it out of sight.
+    var viewSwitch = document.querySelector('.view-switch');
+    if (viewSwitch.getBoundingClientRect().top < 0) viewSwitch.scrollIntoView();
   }
 
   navLinks.forEach(function(link) {
