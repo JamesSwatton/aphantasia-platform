@@ -77,6 +77,8 @@
   /* Type */
   --font-display: "Quattrocento", Georgia, serif;
   --font-body: "Helvetica", -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Paragraph text size, shared so body copy matches across sections. */
+  --text-body: 0.9375rem;
 
   /* Spacing */
   --content-spacing: 64px;
@@ -1917,6 +1919,11 @@ ol {
    the column dividers and the asymmetric desktop padding.
    ----------------------------------------------------------------------------- */
 
+:root {
+  /* Max width of the Join text block (padding included). When stacked, the
+     About section's text is capped to the same width so they line up. */
+  --home-text-max: 620px;
+}
 .hero {
   position: relative;
   /* At least one screen tall, but grows with its content: on narrow screens
@@ -2016,13 +2023,13 @@ ol {
 }
 .join__text {
   padding: 48px var(--page-padding-x);
-  max-width: 620px;
+  max-width: var(--home-text-max);
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 .join__text p {
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
 }
@@ -2037,7 +2044,7 @@ ol {
   margin: 4px 0;
   padding-left: 20px;
   color: var(--ink-muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-body);
   line-height: 1.6;
   list-style: disc;
 }
@@ -2057,11 +2064,20 @@ ol {
   padding: 48px var(--page-padding-x) 0;
 }
 .goals__intro {
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
   padding: 0 0 32px;
   border-bottom: 1px solid var(--rule);
+}
+
+/* Stacked: same text width as .join__text (whose max-width includes its
+   side padding, hence subtracting it here). Reset in the two-column layout. */
+
+.goals__intro,
+.goal,
+.person {
+  max-width: calc(var(--home-text-max) - 2 * var(--page-padding-x));
 }
 .goals__intro strong {
   color: var(--ink);
@@ -2093,7 +2109,7 @@ ol {
   background: var(--ink);
 }
 .goal p {
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
 }
@@ -2139,24 +2155,37 @@ ol {
   font-size: clamp(1.5rem, 1vw + 1rem, 1.875rem);
 }
 .person__title {
-  font-size: 0.8125rem;
+  font-size: var(--text-body);
+  font-weight: 700;
+  font-style: italic;
   color: var(--ink-muted);
   margin-bottom: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 .person__bio {
-  font-size: 0.8125rem;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--ink-muted);
-  margin-bottom: 12px;
 }
-.person__bio:last-child {
-  margin-bottom: 0;
+
+/* Spacing between bios as a top margin (rather than bottom margin + a
+   :last-child reset) so paragraphs hidden by the "more" toggle leave no gap. */
+.person__bio + .person__bio {
+  margin-top: 12px;
 }
+
+/* "more" / "less" toggle added by the page script to bios over the word
+   limit. A <button>, styled to read as an inline link. */
 .person__bio-more {
+  margin-left: 0.25em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   color: var(--ink-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 .person__bio-more:hover {
   color: var(--ink);
@@ -2193,6 +2222,12 @@ ol {
 
   .goals__intro {
     padding: 0 60px 32px 44px;
+  }
+
+  .goals__intro,
+  .goal,
+  .person {
+    max-width: none;
   }
 
   .goal {
