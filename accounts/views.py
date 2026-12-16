@@ -1,4 +1,7 @@
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib import messages
@@ -248,3 +251,11 @@ def withdrawal_complete(request):
     return render(request, 'accounts/withdrawal_complete.html')
 
 
+@login_required
+@require_POST
+def onboarding_seen(request):
+    """Record that the user has closed the onboarding tour, so it no longer opens by itself."""
+    if not request.user.onboarding_seen_at:
+        request.user.onboarding_seen_at = timezone.now()
+        request.user.save(update_fields=['onboarding_seen_at'])
+    return HttpResponse(status=204)

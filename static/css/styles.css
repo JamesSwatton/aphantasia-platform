@@ -20,7 +20,7 @@
         5.9  Alert / flash messages
    6.   Auth page grid (.page--auth, .heading, .info-region, .form-region, .message-region)
    7.   Domain list sidebar nav (.domain-list)
-   8.   Modal overlay (.modal-overlay, .modal)
+   8.   Modal overlay (.modal-overlay, .modal; onboarding tour + .help-fab)
    9.   Pill badges (.pill)
         9.1  Card surface (.card-surface — shared base for .card/.q-card/
              .test-result/.test-chart, added Phase 3 2026-08-21)
@@ -1740,8 +1740,9 @@ ol {
 
    Full-screen backdrop + centred card. Hidden by default (opacity: 0,
    visibility: hidden); .is-open triggers the fade-in and allows interaction.
-   Used on the survey completion screen (survey_detail.html) and the feedback
-   submission confirmation (account.html).
+   Used on the survey completion screen (survey_detail.html), the feedback
+   submission confirmation (account.html) and the onboarding tour
+   (partials/_help.html, below).
    ----------------------------------------------------------------------------- */
 
 .modal-overlay {
@@ -1783,6 +1784,110 @@ ol {
 }
 .modal-overlay.is-open .modal {
   transform: translateY(0) scale(1);
+}
+
+/* Onboarding tour (partials/_help.html): a wider .modal of slides, each a
+   clip (or placeholder) above a .modal__title and .modal__body. */
+.onboarding {
+  position: relative;
+  max-width: 560px;
+}
+.onboarding__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.onboarding__media {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 24px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--rule);
+  border-radius: var(--radius-card);
+  background: var(--bg-page);
+  font-size: 13px;
+  color: var(--ink-subtle);
+  overflow: hidden;
+}
+.onboarding__media video,
+.onboarding__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.onboarding__media:has(video, img) {
+  padding: 0;
+  border: none;
+}
+.onboarding__arrow {
+  width: 40px;
+  padding: 0;
+}
+.onboarding__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.onboarding__dots {
+  display: flex;
+  gap: 8px;
+}
+.onboarding__dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rule);
+}
+.onboarding__dots span.is-active {
+  background: var(--ink);
+}
+
+/* Floating "?" that reopens the tour. Hidden while any modal is open so it
+   never sits over one. */
+.help-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 90;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg-page);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  box-shadow:
+    0 2px 6px rgba(20, 22, 28, 0.2),
+    0 10px 28px rgba(20, 22, 28, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.help-fab:hover {
+  transform: translateY(-2px);
+}
+.help-fab:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+body:has(.modal-overlay.is-open) .help-fab {
+  display: none;
 }
 
 /* -----------------------------------------------------------------------------

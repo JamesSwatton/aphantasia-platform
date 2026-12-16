@@ -9,4 +9,5 @@ urlpatterns = [
     path('account/withdraw/', views.exit_survey, name='exit_survey'),
     path('account/withdraw/submit/', views.exit_survey_submit, name='exit_survey_submit'),
     path('account/withdraw/complete/', views.withdrawal_complete, name='withdrawal_complete'),
+    path('account/onboarding/seen/', views.onboarding_seen, name='onboarding_seen'),
 ]
