@@ -2023,6 +2023,11 @@ ol {
 .info-content p:last-child {
   margin-bottom: 0;
 }
+.info-content a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* -----------------------------------------------------------------------------
    13. Home page

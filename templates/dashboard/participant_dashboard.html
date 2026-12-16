@@ -8,8 +8,7 @@
     <div class="page">
         <!-- Row 1: topbar (from base.html — re-declared here to sit in grid row 1) -->
         <header class="topbar">
-            <a href="{% url 'core:home' %}"
-               class="topbar__brand">Phantasia Research Hub</a>
+            <a href="{% url 'core:home' %}" class="topbar__brand">Phantasia Research Hub</a>
             <nav class="topbar__actions">
                 {% include "partials/_topbar_nav.html" %}
             </nav>
@@ -24,7 +23,8 @@
         <!-- Row 4: sidebar -->
         <aside class="page__sidebar">
             <!-- Info panel -->
-            <div class="sidebar-panel {% if not selected_domain %}is-active{% endif %}" data-panel="info">
+            <div class="sidebar-panel {% if not selected_domain %}is-active{% endif %}"
+                 data-panel="info">
                 <div class="info-content">
                     {% if demographic_locked %}
                         <h3>Before you begin</h3>
@@ -57,16 +57,24 @@
                         <p>Each measure takes between 1 and 10 minutes on average.</p>
                         <p>
                             <strong>We highly advise that you complete these measures in a quiet
-                                envionment so you can give them your full attention. Once a measure is
-                            submitted you will not be able to retake it.</strong>
+                            environment so you can give them your full attention.</strong>
+                        </p>
+                        <p>
+                            <strong>
+                                The questionnaires are standardised, and have been developed by
+                                experts in each topic. You can submit your answers to each
+                                questionnaire only once, and you will not be able to see your answers
+                                after you have submitted them. However, you can
+                                view your <a href="{% url 'accounts:account' %}?domain=all">results</a> in
+                                your profile.
+                            </strong>
                         </p>
                     {% endif %}
                 </div>
             </div>
             <!-- Domains panel -->
-            <div class="sidebar-panel {% if selected_domain %}is-active{% endif %}" data-panel="domains">
-                {% include "partials/_domain_filter_panel.html" %}
-            </div>
+            <div class="sidebar-panel {% if selected_domain %}is-active{% endif %}"
+                 data-panel="domains">{% include "partials/_domain_filter_panel.html" %}</div>
         </aside>
         <!-- Row 4: main task/survey list -->
         <section class="page__main">
@@ -121,7 +129,9 @@
                                         {% if item.total_questions %}
                                             <span>{{ item.total_questions }} question{{ item.total_questions|pluralize }}</span>
                                         {% endif %}
-                                        {% if item.survey.domain %}<span class="meta-domain" title="{{ item.survey.domain.name }}">{{ item.survey.domain.name }}</span>{% endif %}
+                                        {% if item.survey.domain %}
+                                            <span class="meta-domain" title="{{ item.survey.domain.name }}">{{ item.survey.domain.name }}</span>
+                                        {% endif %}
                                     </div>
                                 </a>
                             {% endfor %}
@@ -139,7 +149,9 @@
                                     </div>
                                     <div class="task-card__meta">
                                         {% if item.task.time_limit_minutes %}<span>~{{ item.task.time_limit_minutes }} mins</span>{% endif %}
-                                        {% if item.task.domain %}<span class="meta-domain" title="{{ item.task.domain.name }}">{{ item.task.domain.name }}</span>{% endif %}
+                                        {% if item.task.domain %}
+                                            <span class="meta-domain" title="{{ item.task.domain.name }}">{{ item.task.domain.name }}</span>
+                                        {% endif %}
                                         <span>Lab task</span>
                                     </div>
                                 </a>
@@ -163,7 +175,9 @@
                                     {% if item.total_questions %}
                                         <span>{{ item.total_questions }} question{{ item.total_questions|pluralize }}</span>
                                     {% endif %}
-                                    {% if item.survey.domain %}<span class="meta-domain" title="{{ item.survey.domain.name }}">{{ item.survey.domain.name }}</span>{% endif %}
+                                    {% if item.survey.domain %}
+                                        <span class="meta-domain" title="{{ item.survey.domain.name }}">{{ item.survey.domain.name }}</span>
+                                    {% endif %}
                                     <span>Completed</span>
                                 </div>
                             </div>
@@ -179,7 +193,9 @@
                                 </div>
                                 <div class="task-card__meta">
                                     {% if item.task.time_limit_minutes %}<span>~{{ item.task.time_limit_minutes }} mins</span>{% endif %}
-                                    {% if item.task.domain %}<span class="meta-domain" title="{{ item.task.domain.name }}">{{ item.task.domain.name }}</span>{% endif %}
+                                    {% if item.task.domain %}
+                                        <span class="meta-domain" title="{{ item.task.domain.name }}">{{ item.task.domain.name }}</span>
+                                    {% endif %}
                                     <span>Completed</span>
                                 </div>
                             </div>
@@ -195,5 +211,5 @@
     {% include "partials/_footer.html" %}
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'js/sidebar-panel-toggle.js' %}"></script>
+    <script src="{% static 'js/sidebar-panel-toggle.js' %}"></script>
 {% endblock %}
