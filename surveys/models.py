@@ -110,6 +110,14 @@ class Survey(models.Model):
     def has_subscales(self):
         return self.question_groups.exclude(result_label='').exists()
 
+    @property
+    def has_viewable_result(self):
+        """
+        Whether completing this survey gives the participant a result in
+        their account's Results tab: it needs subscales, or a result range.
+        """
+        return self.has_subscales or (self.result_min is not None and self.result_max is not None)
+
     def get_label_for_value(self, value):
         """
         Get the label for a specific scale value.

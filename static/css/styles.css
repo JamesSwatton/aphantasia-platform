@@ -2952,6 +2952,11 @@ ol {
 .account-page .card + .card {
   margin-top: 16px;
 }
+/* Result cards are linked to directly (#result-<survey pk>) from the survey
+   completion modal; keep the card clear of the sticky topbar. */
+.account-page .card[id^="result-"] {
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
 
 /* Results tab: domain filter list beside the result cards. The content
    column widens while this tab is open so the cards keep their usual
@@ -3406,8 +3411,20 @@ ol {
   color: var(--ink-muted);
   margin-bottom: 28px;
 }
+.modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .modal__actions .btn {
   width: 100%;
+}
+/* Stands in for a missing action, e.g. "View your result" on a survey with
+   no result, so its absence doesn't look like a fault. */
+.modal__note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-subtle);
 }
 
 /* Withdraw section */

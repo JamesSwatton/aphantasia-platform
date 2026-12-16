@@ -192,6 +192,7 @@
                 {% for result in results %}
                     {% if result.has_subscales %}
                         <div class="card-surface card"
+                             id="result-{{ result.survey.pk }}"
                              data-chart="radar"
                              data-chart-id="radar-{{ forloop.counter }}"
                              data-chart-json="{{ result.chart_json }}">
@@ -221,6 +222,7 @@
                         </div>
                     {% else %}
                         <div class="card-surface card"
+                             id="result-{{ result.survey.pk }}"
                              data-chart="spectrum"
                              data-chart-id="spectrum-{{ forloop.counter }}"
                              data-chart-json="{{ result.chart_json }}">

@@ -391,6 +391,13 @@
     </p>
     <div class="modal__actions">
       <a href="{% url 'dashboard:participant_dashboard' %}" class="btn btn--primary">Return to dashboard</a>
+      {% if has_result %}
+        <a href="{% url 'accounts:account' %}?domain=all#result-{{ survey.pk }}" class="btn btn--outline">View your result</a>
+      {% elif survey.has_viewable_result %}
+        <p class="modal__note">None of your answers were to scored questions, so there's no result to view in your Results.</p>
+      {% else %}
+        <p class="modal__note">This questionnaire doesn't produce a personal result, so there's nothing to view in your Results.</p>
+      {% endif %}
     </div>
   </div>
 </div>

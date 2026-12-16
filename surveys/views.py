@@ -699,6 +699,10 @@ def survey_take(request, pk):
                 'guidelines_end': guidelines_end,
                 'is_preview': False,
                 'submitted': True,
+                # The actual result, not survey.has_viewable_result: a survey
+                # with a result range still has none if every scored question
+                # was skipped (e.g. left in a closed branch).
+                'has_result': get_survey_result(survey, request.user) is not None,
             }
             return render(request, 'surveys/survey_detail.html', context)
 

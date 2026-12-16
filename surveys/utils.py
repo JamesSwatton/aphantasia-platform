@@ -30,7 +30,7 @@ def get_survey_result(survey, participant, is_test=False):
             'chart_json': '[{"label": "Openness", "score": 4.67, "min": 1.0, "max": 5.0}, ...]',
         }
     """
-    if not survey.has_subscales and (survey.result_min is None or survey.result_max is None):
+    if not survey.has_viewable_result:
         return None
 
     responses = ParticipantResponse.objects.filter(
