@@ -2191,6 +2191,11 @@ ol {
   color: var(--ink);
   font-weight: 600;
 }
+.goals__intro a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .goal {
   position: relative;
   padding: 32px 0;
