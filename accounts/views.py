@@ -15,8 +15,17 @@ from core.models import Domain
 @login_required
 def account(request):
     user = request.user
-    consent_form = ConsentForm.objects.filter(is_active=True).first()
-    consent_form_html = markdown_to_html(consent_form.content) if consent_form else None
+    # Show the consent text saved on the user at sign-up, so a later edit to the
+    # consent form doesn't change what they're shown as having agreed to. The
+    # snapshot is matched back to its ConsentForm (when one still has identical
+    # content) to recover the version. Users with no snapshot fall back to the
+    # active form.
+    if user.consent_text:
+        consent_form = ConsentForm.objects.filter(content=user.consent_text).first()
+        consent_form_html = markdown_to_html(user.consent_text)
+    else:
+        consent_form = ConsentForm.objects.filter(is_active=True).first()
+        consent_form_html = markdown_to_html(consent_form.content) if consent_form else None
 
     withdrawal_text_obj = WithdrawalText.objects.filter(is_active=True).first()
     withdrawal_text_html = markdown_to_html(withdrawal_text_obj.content) if withdrawal_text_obj else None
