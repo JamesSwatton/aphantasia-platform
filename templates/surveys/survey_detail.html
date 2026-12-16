@@ -572,6 +572,28 @@
 
 (function () {
   /* =========================================================================
+     Exclusive options (e.g. "None of the above") — ticking one unticks every
+     other box of its question, and ticking any other box unticks it. The
+     survey:refresh lets the "Other" box, progress and required checks catch
+     up, as unticking by script fires no change events.
+     ========================================================================= */
+  document.addEventListener('change', function (e) {
+    var box = e.target;
+    if (box.type !== 'checkbox' || !box.checked || !box.closest('.choice-list')) return;
+    var exclusive = box.hasAttribute('data-exclusive-option');
+    var changed = false;
+    box.closest('.choice-list').querySelectorAll('input[type="checkbox"]:checked').forEach(function (other) {
+      if (other !== box && (exclusive || other.hasAttribute('data-exclusive-option'))) {
+        other.checked = false;
+        changed = true;
+      }
+    });
+    if (changed) document.dispatchEvent(new Event('survey:refresh'));
+  });
+})();
+
+(function () {
+  /* =========================================================================
      Required "select all that apply" questions — HTML can't require one box
      of a group, so the group's first box is marked invalid until any box is
      ticked, which lets the browser block the submit and point at it like any

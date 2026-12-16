@@ -69,6 +69,7 @@ class QuestionInlineForm(forms.ModelForm):
         widgets = {
             'trigger_value': forms.TextInput(attrs={'size': 4}),
             'other_option': forms.TextInput(attrs={'size': 4}),
+            'exclusive_options': forms.TextInput(attrs={'size': 6}),
         }
 
 
@@ -76,7 +77,7 @@ class QuestionInline(admin.TabularInline):
     model = Question
     form = QuestionInlineForm
     extra = 1
-    fields = ["question_type", "text", "order", "group", "question_id", "likert_scale", "required", "reverse_coded", "scale_factor", "options", "other_option", "controls_next_n_questions", "trigger_value"]
+    fields = ["question_type", "text", "order", "group", "question_id", "likert_scale", "required", "reverse_coded", "scale_factor", "options", "other_option", "exclusive_options", "controls_next_n_questions", "trigger_value"]
     readonly_fields = ["question_id"]
     formfield_overrides = {
         models.TextField: {'widget': forms.Textarea(attrs={'rows': 5})},

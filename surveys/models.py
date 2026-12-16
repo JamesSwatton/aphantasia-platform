@@ -499,6 +499,11 @@ class Question(models.Model):
         blank=True,
         help_text='(Multiple choice only) The key of an "Other" option, e.g. "4". Choosing it reveals a text box the participant must fill in. Leave blank if there is no "Other" option.'
     )
+    exclusive_options = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text='(Select multiple only) Keys of options that can\'t be combined with any other, separated by commas, e.g. "3, 4" for "None of the above" and "Prefer not to say". Ticking one unticks the rest. Leave blank if there are none.'
+    )
     order = models.PositiveIntegerField(
         default=0,
         help_text='Set to 0 to automatically add to the end of the survey. Changing to a specific number moves the question there and shifts the others along.'
@@ -617,6 +622,13 @@ class Question(models.Model):
                 enabled_keys.add(k)
         return enabled_keys
 
+    def get_exclusive_option_keys(self):
+        """
+        Returns the set of option keys listed in exclusive_options, which
+        can't be selected together with any other option.
+        """
+        return {k.strip() for k in self.exclusive_options.split(',') if k.strip()}
+
     def validate_multiple_choice_answer(self, answer_values):
         """
         Validate that all answer values are valid options for this question.
@@ -653,6 +665,12 @@ class Question(models.Model):
         if self.required and not valid_answers:
             return False, "This question is required."
 
+        # An exclusive option (e.g. "None of the above") can't be combined
+        exclusive_chosen = [str(v) for v in valid_answers if str(v) in self.get_exclusive_option_keys()]
+        if exclusive_chosen and len(valid_answers) > 1:
+            label = dict((str(k), l) for k, l, _ in self.get_multiple_choice_options()).get(exclusive_chosen[0], exclusive_chosen[0])
+            return False, f'"{label}" can\'t be combined with other answers.'
+
         return True, None
 
     def clean(self):
@@ -662,6 +680,12 @@ class Question(models.Model):
                 raise ValidationError({'other_option': 'Only multiple choice questions can have an "Other" option.'})
             if self.other_option not in self.get_enabled_option_keys():
                 raise ValidationError({'other_option': f'"{self.other_option}" is not one of this question\'s selectable option keys.'})
+        if self.exclusive_options:
+            if self.question_type != 'multiple_choice_multi':
+                raise ValidationError({'exclusive_options': 'Only select multiple questions can have exclusive options.'})
+            unknown = sorted(self.get_exclusive_option_keys() - self.get_enabled_option_keys())
+            if unknown:
+                raise ValidationError({'exclusive_options': f'{", ".join(unknown)} {"is not one of" if len(unknown) == 1 else "are not among"} this question\'s selectable option keys.'})
 
     def get_year_options(self):
         """

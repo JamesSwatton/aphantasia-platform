@@ -293,6 +293,25 @@ question has no such option.
   stored separately and appears in the `other_text` column of the CSV export (see
   [Exporting data](#exporting-data)).
 
+### Exclusive Options
+
+Select-multiple-only. For options that can't sensibly be combined with any other,
+such as "None of the above" or "Prefer not to say", enter their **keys**,
+separated by commas, e.g. `3, 4` for
+`{"1": "Aphantasia", "2": "Hyperphantasia", "3": "None of the above", "4": "Prefer not to say"}`.
+Leave it blank if the question has none.
+
+- Ticking an exclusive option unticks every other box on the question, and
+  ticking any other box unticks the exclusive option. So a participant can't end
+  up with "None of the above" and "Aphantasia" both ticked.
+- If an exclusive option is somehow submitted together with others (e.g. with
+  JavaScript turned off), the submission is rejected with a message on the
+  question, and the participant's answers are kept.
+- Every key must be one of the question's selectable options. A key that doesn't
+  exist, or belongs to a disabled option, is rejected when you save. Entering
+  exclusive options on any other question type is also rejected.
+- As with the Other option, it's the key that matters, not the label's wording.
+
 ### Controls Next N Questions / Trigger Value
 
 Together these set up conditional branching — see
@@ -312,8 +331,8 @@ Together these set up conditional branching — see
 **Likert Scale** — see Likert Scale/Reverse Coded/Scale Factor fields above; those
 are the only settings that apply.
 
-**Multiple Choice (Select One / Select Multiple)** — see the Options and Other Option
-fields above. Answers are stored as a JSON-encoded list even for single-select.
+**Multiple Choice (Select One / Select Multiple)** — see the Options, Other Option
+and Exclusive Options fields above. Answers are stored as a JSON-encoded list even for single-select.
 
 **Free Text** — no type-specific settings beyond Required. The full text is stored
 exactly as submitted; any truncation you might see in a preview/summary table is
