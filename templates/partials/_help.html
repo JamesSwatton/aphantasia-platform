@@ -1,3 +1,4 @@
+{% load static %}
 {% comment %}
   Onboarding tour for participants: a slide modal plus the floating "?"
   button that reopens it. Opens by itself on the dashboard until the user
@@ -5,10 +6,11 @@
   way (taking a survey, lab tasks, withdrawing) empty the base template's
   help block.
 
-  Slides are placeholders for now. To add a clip, replace a slide's
-  .onboarding__media text with
-  <video src="…" autoplay muted loop playsinline></video>; the script pauses
-  clips for visitors who prefer reduced motion.
+  Slides without a clip yet show placeholder text. Clips live in
+  static/videos/onboarding/ as slide_<n>.mp4 (960x540 H.264, no audio) with
+  a first-frame slide_<n>.jpg poster. The script plays only the showing
+  slide's clip, from the start, and never for visitors who prefer reduced
+  motion, who see the poster instead.
 {% endcomment %}
 {% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_researcher %}
 <button type="button" class="help-fab" data-onboarding-open aria-label="Help: how the site works" title="Help">?</button>
@@ -32,7 +34,9 @@
         <p class="modal__body">Here's a quick tour of where things are. You can open it again at any time with the ? button in the bottom-right corner.</p>
       </li>
       <li class="onboarding__slide" data-slide hidden>
-        <div class="onboarding__media">Placeholder clip: questionnaire list and Domains filter</div>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_2.mp4' %}" poster="{% static 'videos/onboarding/slide_2.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
         <h2 class="modal__title">Your questionnaires and tasks</h2>
         <p class="modal__body">Your dashboard lists everything that's ready for you. Use Domains in the sidebar to filter them by topic.</p>
       </li>
@@ -81,8 +85,20 @@
 
   slides.forEach(function () { dots.appendChild(document.createElement('span')); });
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    overlay.querySelectorAll('video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Play only the showing slide's clip, from the start (or none at all)
+  function playClip(i) {
+    slides.forEach(function (s, n) {
+      var v = s.querySelector('video');
+      if (!v) return;
+      v.pause();
+      if (n === i && !reduceMotion) {
+        v.currentTime = 0;
+        var playing = v.play();
+        if (playing) playing.catch(function () {});
+      }
+    });
   }
 
   function show(i) {
@@ -96,6 +112,7 @@
     if (last && document.activeElement === next) closeBtn.focus();
     next.style.visibility = last ? 'hidden' : '';
     status.textContent = 'Slide ' + (i + 1) + ' of ' + slides.length;
+    if (overlay.classList.contains('is-open')) playClip(i);
   }
 
   function open() {
@@ -109,10 +126,12 @@
     void overlay.offsetWidth;
     overlay.classList.add('is-open');
     next.focus();
+    playClip(current);
   }
 
   // Any way of closing counts as having seen the tour.
   function close() {
+    playClip(-1);
     overlay.classList.remove('is-open');
     document.body.style.overflow = '';
     setTimeout(function () { overlay.hidden = true; }, 220);

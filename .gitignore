@@ -25,6 +25,7 @@ db.sqlite3-journal
 !/static/css/
 !/static/js/
 !/static/images/
+!/static/videos/
 !/static/LABJS_INTEGRATION.md
 !/static/SURVEY_QUESTION_GUIDE.md
 /staticfiles/
