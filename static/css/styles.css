@@ -1226,6 +1226,10 @@ ol {
   gap: 12px;
   padding: 20px 0;
 }
+/* Unavailable until every Consent Form statement is ticked (see signup.html). */
+.consent-item input[aria-disabled="true"] {
+  opacity: 0.4;
+}
 
 /* Right: signup form */
 .signup-region {
@@ -1264,6 +1268,17 @@ ol {
   background: var(--rule);
   color: var(--ink-subtle);
   cursor: not-allowed;
+}
+.consent-status {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+.consent-status a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Shared by password_reset.html, password_change.html,
@@ -2008,6 +2023,11 @@ ol {
 .info-content p:last-child {
   margin-bottom: 0;
 }
+.info-content a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* -----------------------------------------------------------------------------
    13. Home page
@@ -2190,6 +2210,11 @@ ol {
 .goals__intro strong {
   color: var(--ink);
   font-weight: 600;
+}
+.goals__intro a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .goal {
   position: relative;
@@ -2927,6 +2952,11 @@ ol {
 .account-page .card + .card {
   margin-top: 16px;
 }
+/* Result cards are linked to directly (#result-<survey pk>) from the survey
+   completion modal; keep the card clear of the sticky topbar. */
+.account-page .card[id^="result-"] {
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
 
 /* Results tab: domain filter list beside the result cards. The content
    column widens while this tab is open so the cards keep their usual
@@ -3042,6 +3072,80 @@ ol {
   list-style: revert;
   padding-left: 1.5em;
   margin: 0.75em 0;
+}
+
+/* Participant information: the long sign-up text, collapsed behind its card
+   heading. The body mirrors the sign-up page's .info-panel typography, and
+   its ### headings are reset from the card's uppercase dot-marker h3. */
+.account-page .info-disclosure summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.account-page .info-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.account-page .info-disclosure summary::after {
+  content: "›";
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-muted);
+  transition: transform 0.15s ease;
+}
+.account-page .info-disclosure[open] summary::after {
+  transform: rotate(90deg);
+}
+.account-page .info-disclosure summary h3 {
+  margin-bottom: 0;
+}
+.account-page .info-disclosure__body {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+.account-page .info-disclosure__body * {
+  max-width: 600px;
+}
+.account-page .info-disclosure__body p,
+.account-page .info-disclosure__body ul {
+  margin-bottom: 20px;
+}
+.account-page .info-disclosure__body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.account-page .info-disclosure__body h3 {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+  margin: 32px 0 16px;
+}
+.account-page .info-disclosure__body h3::before {
+  content: none;
+}
+.account-page .info-disclosure__body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.account-page .info-disclosure__body ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.account-page .info-disclosure__body ul li {
+  margin-bottom: 6px;
+}
+/* As on the sign-up page: keep list items typed with blank lines tight. */
+.account-page .info-disclosure__body li > p {
+  margin-bottom: 0;
 }
 
 /* Results panel */
@@ -3307,8 +3411,20 @@ ol {
   color: var(--ink-muted);
   margin-bottom: 28px;
 }
+.modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .modal__actions .btn {
   width: 100%;
+}
+/* Stands in for a missing action, e.g. "View your result" on a survey with
+   no result, so its absence doesn't look like a fault. */
+.modal__note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-subtle);
 }
 
 /* Withdraw section */
@@ -3698,6 +3814,14 @@ ol {
   color: var(--ink-muted);
   margin-top: 8px;
   font-style: italic;
+}
+/* Server-side error on a question, when a submitted survey is sent back with
+   the participant's answers kept (styled like the auth forms' .field-errors). */
+.q-error {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--warn);
 }
 
 /* Pill gate — trigger questions rendered as pill-button radio groups */

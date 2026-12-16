@@ -21,6 +21,10 @@ class User(AbstractUser):
         blank=True,
         help_text="The consent form text that was presented to the user during registration"
     )
+    participant_information_text = models.TextField(
+        blank=True,
+        help_text="The participant information text that was presented to the user during registration"
+    )
 
     class Meta:
         verbose_name = 'User'
