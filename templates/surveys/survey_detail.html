@@ -561,6 +561,33 @@
 
 (function () {
   /* =========================================================================
+     Required "select all that apply" questions — HTML can't require one box
+     of a group, so the group's first box is marked invalid until any box is
+     ticked, which lets the browser block the submit and point at it like any
+     other required question. Not enforced inside a closed branch, matching
+     the gate/branch JS's required toggling.
+     ========================================================================= */
+  var groups = document.querySelectorAll('[data-required-choice]');
+  if (!groups.length) return;
+
+  function sync() {
+    groups.forEach(function (group) {
+      var boxes = group.querySelectorAll('input[type="checkbox"]:not([disabled])');
+      if (!boxes.length) return;
+      var branch = group.closest('[data-branch]');
+      var shown = !branch || branch.classList.contains('is-open');
+      var ticked = group.querySelector('input[type="checkbox"]:checked');
+      boxes[0].setCustomValidity(shown && !ticked ? 'Please select at least one of these options.' : '');
+    });
+  }
+
+  document.addEventListener('change', sync);
+  document.addEventListener('survey:refresh', sync);
+  sync();
+})();
+
+(function () {
+  /* =========================================================================
      Test result chart (preview mode only)
      ========================================================================= */
   var spectrumCard = document.querySelector('[data-chart="spectrum"]');
