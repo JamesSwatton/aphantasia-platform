@@ -29,7 +29,9 @@
 
     <ol class="onboarding__slides">
       <li class="onboarding__slide" data-slide>
-        <div class="onboarding__media">Placeholder clip: the dashboard at a glance</div>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_1.mp4' %}" poster="{% static 'videos/onboarding/slide_1.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
         <h2 class="modal__title">Welcome to the Phantasia Research Hub</h2>
         <p class="modal__body">Here's a quick tour of where things are. You can open it again at any time with the ? button in the bottom-right corner.</p>
       </li>
