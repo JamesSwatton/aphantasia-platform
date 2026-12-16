@@ -1226,6 +1226,10 @@ ol {
   gap: 12px;
   padding: 20px 0;
 }
+/* Unavailable until every Consent Form statement is ticked (see signup.html). */
+.consent-item input[aria-disabled="true"] {
+  opacity: 0.4;
+}
 
 /* Right: signup form */
 .signup-region {
