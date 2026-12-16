@@ -61,9 +61,15 @@ class ParticipantSignupForm(SignupForm):
             pass
         return DEFAULT_CONSENT_TEXT
 
+    def get_active_participant_information(self):
+        from .models import ParticipantInformation
+        participant_information = ParticipantInformation.objects.filter(is_active=True).first()
+        return participant_information.content if participant_information else ''
+
     def save(self, request):
         user = super().save(request)
         user.consent_text = self.get_active_consent_form()
+        user.participant_information_text = self.get_active_participant_information()
         user.is_participant = True
         name = self.cleaned_data.get('name', '').strip()
         if name:
