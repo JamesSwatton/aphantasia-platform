@@ -48,6 +48,7 @@
       {% if survey.domain %}
         <p><strong>Domain:</strong> {{ survey.domain.name }}</p>
       {% endif %}
+      <p><strong>Results:</strong> {% if survey.has_viewable_result %}once submitted, you can view your result in the Results section of your account.{% else %}this questionnaire doesn't produce a personal result to view.{% endif %}</p>
       <div class="info-block">
         <h2 class="section-label">How to answer</h2>
         {% if survey.instructions %}
