@@ -3793,6 +3793,14 @@ ol {
   margin-top: 8px;
   font-style: italic;
 }
+/* Server-side error on a question, when a submitted survey is sent back with
+   the participant's answers kept (styled like the auth forms' .field-errors). */
+.q-error {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--warn);
+}
 
 /* Pill gate — trigger questions rendered as pill-button radio groups */
 .pill-gate {

@@ -16,6 +16,7 @@
              name="question_{{ question.id }}"
              value="{{ value }}"
              {% if is_disabled %}disabled{% elif question.required and question.question_type == 'multiple_choice_single' %}required{% endif %}
+             {% if value|stringformat:"s" in question.submitted_values %}checked{% endif %}
              {% if value|stringformat:"s" == question.other_option %}data-other-option{% endif %}>
       <span class="choice__box"></span>
       {{ label }}
@@ -27,7 +28,7 @@
                   rows="2"
                   aria-label="Please describe"
                   placeholder="Please describe"
-                  disabled></textarea>
+                  disabled>{{ question.submitted_other }}</textarea>
       </div>
     {% endif %}
   {% endfor %}

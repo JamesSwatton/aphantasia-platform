@@ -490,6 +490,22 @@ def survey_preview(request, pk):
     return render(request, 'surveys/survey_detail.html', context)
 
 
+def attach_submitted_answers(questions, post, errors):
+    """
+    Attach what was submitted for each question, and its error if any, so a
+    rejected survey re-renders with the participant's answers filled back in.
+    submitted_values holds the posted value(s) as strings (one for most types,
+    several for select-all-that-apply).
+    """
+    for q in questions:
+        field_name = f'question_{q.id}'
+        q.submitted_values = post.getlist(field_name)
+        q.submitted_other = post.get(f'{field_name}_other', '')
+        q.submitted_month = post.get(f'{field_name}_month', '')
+        q.submitted_year = post.get(f'{field_name}_year', '')
+        q.error = errors.get(q.id, '')
+
+
 @login_required
 def survey_take(request, pk):
     """
@@ -545,7 +561,7 @@ def survey_take(request, pk):
 
     if request.method == 'POST':
         # Validate that all required questions are answered
-        errors = []
+        errors = {}  # {question id: message}, shown on the question itself
         responses = {}  # Store as {question: answer_value}
         other_texts = {}  # {question: text typed for its "Other" option}
 
@@ -565,7 +581,7 @@ def survey_take(request, pk):
                            potential_controlled.order <= trigger_q.order + trigger_q.controls_next_n_questions:
                             disabled_questions.add(potential_controlled.id)
 
-        for index, q in enumerate(questions, start=1):
+        for q in questions:
             field_name = f'question_{q.id}'
 
             # Store disabled (hidden branch) questions as "NULL" so they aren't scored
@@ -577,20 +593,20 @@ def survey_take(request, pk):
                 answer = request.POST.get(field_name, '').strip()
 
                 if q.required and not answer:
-                    errors.append(f"Question {index} is required.")
+                    errors[q.id] = "This question is required."
                 elif answer:
                     # Validate that answer is within this question's scale range
                     try:
                         answer_int = int(answer)
                         if answer_int < q.effective_min() or answer_int > q.effective_max():
-                            errors.append(
-                                f"Question {index}: Answer must be between "
+                            errors[q.id] = (
+                                f"Answer must be between "
                                 f"{q.effective_min()} and {q.effective_max()}."
                             )
                         else:
                             responses[q] = answer_int
                     except ValueError:
-                        errors.append(f"Question {index}: Invalid answer format.")
+                        errors[q.id] = "Invalid answer format."
                 else:
                     # Optional question left blank - record as NULL
                     if not q.required:
@@ -607,9 +623,9 @@ def survey_take(request, pk):
                 is_valid, error_msg = q.validate_multiple_choice_answer(filtered_values)
                 other_text = request.POST.get(f'{field_name}_other', '').strip() if q.other_option in filtered_values else ''
                 if not is_valid:
-                    errors.append(f"Question {index}: {error_msg}")
+                    errors[q.id] = error_msg
                 elif q.other_option in filtered_values and not other_text:
-                    errors.append(f"Question {index}: Please describe your \"Other\" answer.")
+                    errors[q.id] = 'Please describe your "Other" answer.'
                 elif filtered_values:
                     # Store as JSON array
                     import json
@@ -624,7 +640,7 @@ def survey_take(request, pk):
                 answer = request.POST.get(field_name, '').strip()
 
                 if q.required and not answer:
-                    errors.append(f"Question {index} is required.")
+                    errors[q.id] = "This question is required."
                 elif answer:
                     responses[q] = answer
                 else:
@@ -641,7 +657,7 @@ def survey_take(request, pk):
                     answer = request.POST.get(field_name, '').strip()
 
                 if q.required and not answer:
-                    errors.append(f"Question {index} is required.")
+                    errors[q.id] = "This question is required."
                 elif answer:
                     responses[q] = answer
                 else:
@@ -649,8 +665,10 @@ def survey_take(request, pk):
                         responses[q] = "NULL"
 
         if errors:
-            for error in errors:
-                messages.error(request, error)
+            # Re-render with the participant's answers kept and each problem
+            # shown on its question, rather than a blank survey. (Flash
+            # messages aren't displayed on this page.)
+            attach_submitted_answers(questions, request.POST, errors)
         else:
             # Save responses to database (participant data only - is_test defaults to False)
             with transaction.atomic():

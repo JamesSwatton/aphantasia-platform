@@ -230,6 +230,7 @@
                 {% elif question.question_type == 'multiple_choice_multi' %}
                   <p class="q-instruction">Select all that apply.</p>
                 {% endif %}
+                {% if question.error %}<p class="q-error">{{ question.error }}</p>{% endif %}
 
                 {# ── Likert — pills if gate question, matrix table otherwise ── #}
                 {% if question.question_type == 'likert' %}
@@ -241,6 +242,7 @@
                                name="question_{{ question.id }}"
                                id="q{{ question.id }}_{{ value }}"
                                value="{{ value }}"
+                               {% if value|stringformat:"s" in question.submitted_values %}checked{% endif %}
                                {% if question.required %}required{% endif %}>
                         <label for="q{{ question.id }}_{{ value }}">{% if label != value|stringformat:"s" %}{{ label }}{% else %}{{ value }}{% endif %}</label>
                       {% endfor %}
@@ -263,6 +265,7 @@
                                      name="question_{{ question.id }}"
                                      id="q{{ question.id }}_{{ value }}"
                                      value="{{ value }}"
+                                     {% if value|stringformat:"s" in question.submitted_values %}checked{% endif %}
                                      {% if question.required %}required{% endif %}>
                               <label for="q{{ question.id }}_{{ value }}" aria-label="{{ label }}"></label>
                             </span>
@@ -283,7 +286,7 @@
                             name="question_{{ question.id }}"
                             id="q{{ question.id }}"
                             rows="4"
-                            {% if question.required %}required{% endif %}></textarea>
+                            {% if question.required %}required{% endif %}>{{ question.submitted_values.0 }}</textarea>
 
                 {# ── Year + Month dropdown ── #}
                 {% elif question.question_type == 'dropdown_year_month' %}
@@ -294,7 +297,7 @@
                             {% if question.required %}required{% endif %}>
                       <option value="">— Month —</option>
                       {% for value, label in question.month_options %}
-                        <option value="{{ value }}">{{ label }}</option>
+                        <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_month %}selected{% endif %}>{{ label }}</option>
                       {% endfor %}
                     </select>
                     <select class="q-select"
@@ -303,7 +306,7 @@
                             {% if question.required %}required{% endif %}>
                       <option value="">— Year —</option>
                       {% for value, label in question.year_options %}
-                        <option value="{{ value }}">{{ label }}</option>
+                        <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_year %}selected{% endif %}>{{ label }}</option>
                       {% endfor %}
                     </select>
                   </div>
@@ -316,7 +319,7 @@
                           {% if question.required %}required{% endif %}>
                     <option value="">— Select country —</option>
                     {% for value, label in question.country_options %}
-                      <option value="{{ value }}">{{ label }}</option>
+                      <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_values.0 %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                   </select>
 
@@ -584,6 +587,16 @@
   document.addEventListener('change', sync);
   document.addEventListener('survey:refresh', sync);
   sync();
+})();
+
+(function () {
+  /* =========================================================================
+     Sent back with errors — the server keeps the participant's answers and
+     marks each problem question with .q-error; bring the first one into view
+     so they don't have to hunt for it in a long survey.
+     ========================================================================= */
+  var firstError = document.querySelector('.q-error');
+  if (firstError) firstError.scrollIntoView({ block: 'center' });
 })();
 
 (function () {

@@ -27,6 +27,7 @@
               {{ question.text }}
               {% if question.required %}<span class="sr-only">(required)</span>{% endif %}
             </legend>
+            {% if question.error %}<p class="q-error">{{ question.error }}</p>{% endif %}
           </fieldset>
         </td>
         {% for value, label in question.scale_options %}
@@ -36,6 +37,7 @@
                      name="question_{{ question.id }}"
                      id="q{{ question.id }}_{{ value }}"
                      value="{{ value }}"
+                     {% if value|stringformat:"s" in question.submitted_values %}checked{% endif %}
                      {% if question.required %}required{% endif %}>
               <label for="q{{ question.id }}_{{ value }}" aria-label="{{ label }}"></label>
             </span>
