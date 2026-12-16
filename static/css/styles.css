@@ -1269,6 +1269,17 @@ ol {
   color: var(--ink-subtle);
   cursor: not-allowed;
 }
+.consent-status {
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+.consent-status a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* Shared by password_reset.html, password_change.html,
    password_reset_from_key.html, and login.html. Phase 3 merge (2026-08-21)
