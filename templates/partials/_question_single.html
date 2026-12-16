@@ -15,6 +15,7 @@
     <div class="q-title{% if question.required %} q-title--required{% endif %}" style="font-size:17px;margin-bottom:6px">{{ question.text|question_body }}</div>
     {{ question.text|question_notes }}
   {% endif %}
+  {% if question.error %}<p class="q-error">{{ question.error }}</p>{% endif %}
 
   {% if question.question_type == 'likert' %}
     <table class="matrix matrix--standalone">
@@ -34,6 +35,7 @@
                        name="question_{{ question.id }}"
                        id="bq{{ question.id }}_{{ value }}"
                        value="{{ value }}"
+                       {% if value|stringformat:"s" in question.submitted_values %}checked{% endif %}
                        {% if question.required %}required{% endif %}>
                 <label for="bq{{ question.id }}_{{ value }}" aria-label="{{ label }}"></label>
               </span>
@@ -48,20 +50,20 @@
     {% include "partials/_choice_list.html" %}
 
   {% elif question.question_type == 'free_text' %}
-    <textarea class="q-textarea" name="question_{{ question.id }}" id="bq{{ question.id }}" rows="4" {% if question.required %}required{% endif %}></textarea>
+    <textarea class="q-textarea" name="question_{{ question.id }}" id="bq{{ question.id }}" rows="4" {% if question.required %}required{% endif %}>{{ question.submitted_values.0 }}</textarea>
 
   {% elif question.question_type == 'dropdown_year_month' %}
     <div class="q-year-month">
       <select class="q-select" name="question_{{ question.id }}_month" id="bq{{ question.id }}_month" {% if question.required %}required{% endif %}>
         <option value="">— Month —</option>
         {% for value, label in question.month_options %}
-          <option value="{{ value }}">{{ label }}</option>
+          <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_month %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>
       <select class="q-select" name="question_{{ question.id }}_year" id="bq{{ question.id }}_year" {% if question.required %}required{% endif %}>
         <option value="">— Year —</option>
         {% for value, label in question.year_options %}
-          <option value="{{ value }}">{{ label }}</option>
+          <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_year %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
       </select>
     </div>
@@ -70,7 +72,7 @@
     <select class="q-select" name="question_{{ question.id }}" id="bq{{ question.id }}" {% if question.required %}required{% endif %}>
       <option value="">— Select country —</option>
       {% for value, label in question.country_options %}
-        <option value="{{ value }}">{{ label }}</option>
+        <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_values.0 %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
 

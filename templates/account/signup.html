@@ -142,6 +142,10 @@
                         </ul>
                     {% endif %}
                 </div>
+                <p class="consent-status" id="consent-status" aria-live="polite" hidden>
+                    Tick all <span data-consent-total></span> statements in the <a href="#" data-panel="consent">Consent Form</a> to continue
+                    (<span data-consent-ticked></span> of <span data-consent-total></span> done).
+                </p>
                 <div class="consent-item">
                     {{ form.consent }}
                     <label for="{{ form.consent.id_for_label }}"
@@ -207,11 +211,26 @@
   // Enable submit only when all consent checkboxes (left panel + right side) are ticked
   var signupBtn = document.getElementById('signup-btn');
   var consentCheck = document.getElementById('{{ form.consent.id_for_label }}');
+  var consentStatus = document.getElementById('consent-status');
 
   function updateConsent() {
     var boxes = document.querySelectorAll('.consent-list input[type="checkbox"]');
     var allTicked = Array.prototype.every.call(boxes, function (b) { return b.checked; });
+
+    // The agreement can only be ticked once every Consent Form statement is
+    // (see the click handler below), and unticks if a statement is unticked.
+    if (consentCheck) {
+      consentCheck.setAttribute('aria-disabled', allTicked ? 'false' : 'true');
+      if (!allTicked) consentCheck.checked = false;
+    }
     signupBtn.disabled = !(allTicked && consentCheck && consentCheck.checked);
+
+    // Says how many Consent Form statements are still unticked, as those
+    // boxes sit out of sight in the left panel. Hidden once they're all done.
+    var ticked = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length;
+    consentStatus.hidden = allTicked;
+    consentStatus.querySelectorAll('[data-consent-total]').forEach(function (el) { el.textContent = boxes.length; });
+    consentStatus.querySelector('[data-consent-ticked]').textContent = ticked;
   }
 
   document.querySelectorAll('.consent-list input[type="checkbox"]').forEach(function (box) {
@@ -219,5 +238,16 @@
   });
   if (consentCheck) consentCheck.addEventListener('change', updateConsent);
   updateConsent();
+
+  // Until then, clicking the agreement (or its label) leaves it unticked and
+  // opens the Consent Form panel instead. aria-disabled rather than disabled,
+  // as a disabled checkbox ignores clicks entirely. The panel switch is
+  // skipped if it's already open, as switching resets its scroll position.
+  if (consentCheck) consentCheck.addEventListener('click', function (e) {
+    if (consentCheck.getAttribute('aria-disabled') !== 'true') return;
+    e.preventDefault();
+    var consentPanel = document.querySelector('.info-panel[data-panel="consent"]');
+    if (!consentPanel.classList.contains('is-active')) switchPanel('consent');
+  });
     </script>
 {% endblock %}

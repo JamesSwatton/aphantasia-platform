@@ -65,7 +65,7 @@ class UserAdmin(ParticipantIdSearchMixin, BaseUserAdmin):
             'fields': ('is_researcher', 'is_participant'),
             'description': 'These fields are read-only except for superusers.'
         }),
-        ('Consent Information', {'fields': ('consent_text',)}),
+        ('Consent Information', {'fields': ('consent_text', 'participant_information_text')}),
         ('Permissions', {
             'fields': ('is_active', 'is_staff', 'is_superuser', 'user_permissions'),
             'description': 'Staff status is required for admin access. Researcher group membership is automatically managed.'
@@ -77,7 +77,7 @@ class UserAdmin(ParticipantIdSearchMixin, BaseUserAdmin):
         ('Role Information', {'fields': ('is_researcher', 'is_participant')}),
     )
 
-    readonly_fields = ['consent_text']
+    readonly_fields = ['consent_text', 'participant_information_text']
 
     def get_readonly_fields(self, request, obj=None):
         readonly = list(super().get_readonly_fields(request, obj))

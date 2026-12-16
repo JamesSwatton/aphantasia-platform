@@ -18,7 +18,7 @@
 
   <!-- ── Row 1: topbar ───────────────────────────────────────────────────── -->
   <header class="topbar">
-    <a href="{% url 'dashboard:participant_dashboard' %}" class="topbar__brand">Phantasia Research Hub</a>
+    <a href="{% url 'core:home' %}" class="topbar__brand">Phantasia Research Hub</a>
     <nav class="topbar__actions">
       {% include "partials/_topbar_nav.html" %}
     </nav>
@@ -48,6 +48,7 @@
       {% if survey.domain %}
         <p><strong>Domain:</strong> {{ survey.domain.name }}</p>
       {% endif %}
+      <p><strong>Results:</strong> {% if survey.has_viewable_result %}once submitted, you can view your result in the Results section of your account.{% else %}this questionnaire doesn't produce a personal result to view.{% endif %}</p>
       <div class="info-block">
         <h2 class="section-label">How to answer</h2>
         {% if survey.instructions %}
@@ -230,6 +231,7 @@
                 {% elif question.question_type == 'multiple_choice_multi' %}
                   <p class="q-instruction">Select all that apply.</p>
                 {% endif %}
+                {% if question.error %}<p class="q-error">{{ question.error }}</p>{% endif %}
 
                 {# ── Likert — pills if gate question, matrix table otherwise ── #}
                 {% if question.question_type == 'likert' %}
@@ -241,6 +243,7 @@
                                name="question_{{ question.id }}"
                                id="q{{ question.id }}_{{ value }}"
                                value="{{ value }}"
+                               {% if value|stringformat:"s" in question.submitted_values %}checked{% endif %}
                                {% if question.required %}required{% endif %}>
                         <label for="q{{ question.id }}_{{ value }}">{% if label != value|stringformat:"s" %}{{ label }}{% else %}{{ value }}{% endif %}</label>
                       {% endfor %}
@@ -263,6 +266,7 @@
                                      name="question_{{ question.id }}"
                                      id="q{{ question.id }}_{{ value }}"
                                      value="{{ value }}"
+                                     {% if value|stringformat:"s" in question.submitted_values %}checked{% endif %}
                                      {% if question.required %}required{% endif %}>
                               <label for="q{{ question.id }}_{{ value }}" aria-label="{{ label }}"></label>
                             </span>
@@ -283,7 +287,7 @@
                             name="question_{{ question.id }}"
                             id="q{{ question.id }}"
                             rows="4"
-                            {% if question.required %}required{% endif %}></textarea>
+                            {% if question.required %}required{% endif %}>{{ question.submitted_values.0 }}</textarea>
 
                 {# ── Year + Month dropdown ── #}
                 {% elif question.question_type == 'dropdown_year_month' %}
@@ -294,7 +298,7 @@
                             {% if question.required %}required{% endif %}>
                       <option value="">— Month —</option>
                       {% for value, label in question.month_options %}
-                        <option value="{{ value }}">{{ label }}</option>
+                        <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_month %}selected{% endif %}>{{ label }}</option>
                       {% endfor %}
                     </select>
                     <select class="q-select"
@@ -303,7 +307,7 @@
                             {% if question.required %}required{% endif %}>
                       <option value="">— Year —</option>
                       {% for value, label in question.year_options %}
-                        <option value="{{ value }}">{{ label }}</option>
+                        <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_year %}selected{% endif %}>{{ label }}</option>
                       {% endfor %}
                     </select>
                   </div>
@@ -316,7 +320,7 @@
                           {% if question.required %}required{% endif %}>
                     <option value="">— Select country —</option>
                     {% for value, label in question.country_options %}
-                      <option value="{{ value }}">{{ label }}</option>
+                      <option value="{{ value }}" {% if value|stringformat:"s" == question.submitted_values.0 %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                   </select>
 
@@ -388,6 +392,13 @@
     </p>
     <div class="modal__actions">
       <a href="{% url 'dashboard:participant_dashboard' %}" class="btn btn--primary">Return to dashboard</a>
+      {% if has_result %}
+        <a href="{% url 'accounts:account' %}?domain=all#result-{{ survey.pk }}" class="btn btn--outline">View your result</a>
+      {% elif survey.has_viewable_result %}
+        <p class="modal__note">None of your answers were to scored questions, so there's no result to view in your Results.</p>
+      {% else %}
+        <p class="modal__note">This questionnaire doesn't produce a personal result, so there's nothing to view in your Results.</p>
+      {% endif %}
     </div>
   </div>
 </div>
@@ -557,6 +568,65 @@
   document.addEventListener('change', sync);
   document.addEventListener('survey:refresh', sync);
   sync();
+})();
+
+(function () {
+  /* =========================================================================
+     Exclusive options (e.g. "None of the above") — ticking one unticks every
+     other box of its question, and ticking any other box unticks it. The
+     survey:refresh lets the "Other" box, progress and required checks catch
+     up, as unticking by script fires no change events.
+     ========================================================================= */
+  document.addEventListener('change', function (e) {
+    var box = e.target;
+    if (box.type !== 'checkbox' || !box.checked || !box.closest('.choice-list')) return;
+    var exclusive = box.hasAttribute('data-exclusive-option');
+    var changed = false;
+    box.closest('.choice-list').querySelectorAll('input[type="checkbox"]:checked').forEach(function (other) {
+      if (other !== box && (exclusive || other.hasAttribute('data-exclusive-option'))) {
+        other.checked = false;
+        changed = true;
+      }
+    });
+    if (changed) document.dispatchEvent(new Event('survey:refresh'));
+  });
+})();
+
+(function () {
+  /* =========================================================================
+     Required "select all that apply" questions — HTML can't require one box
+     of a group, so the group's first box is marked invalid until any box is
+     ticked, which lets the browser block the submit and point at it like any
+     other required question. Not enforced inside a closed branch, matching
+     the gate/branch JS's required toggling.
+     ========================================================================= */
+  var groups = document.querySelectorAll('[data-required-choice]');
+  if (!groups.length) return;
+
+  function sync() {
+    groups.forEach(function (group) {
+      var boxes = group.querySelectorAll('input[type="checkbox"]:not([disabled])');
+      if (!boxes.length) return;
+      var branch = group.closest('[data-branch]');
+      var shown = !branch || branch.classList.contains('is-open');
+      var ticked = group.querySelector('input[type="checkbox"]:checked');
+      boxes[0].setCustomValidity(shown && !ticked ? 'Please select at least one of these options.' : '');
+    });
+  }
+
+  document.addEventListener('change', sync);
+  document.addEventListener('survey:refresh', sync);
+  sync();
+})();
+
+(function () {
+  /* =========================================================================
+     Sent back with errors — the server keeps the participant's answers and
+     marks each problem question with .q-error; bring the first one into view
+     so they don't have to hunt for it in a long survey.
+     ========================================================================= */
+  var firstError = document.querySelector('.q-error');
+  if (firstError) firstError.scrollIntoView({ block: 'center' });
 })();
 
 (function () {

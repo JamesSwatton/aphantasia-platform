@@ -124,7 +124,7 @@
         <section class="panel" data-panel="consent">
             <div class="card-surface card">
                 <h3>Consent record</h3>
-                {% if consent_form %}
+                {% if consent_form_html %}
                     <dl class="consent-meta">
                         <div>
                             <dt>Date signed</dt>
@@ -146,6 +146,14 @@
                     <p style="font-size: 15px; color: var(--ink-muted);">No consent record found. Please contact the research team.</p>
                 {% endif %}
             </div>
+            {% if participant_information_html %}
+                <details class="card-surface card info-disclosure">
+                    <summary>
+                        <h3>Participant information</h3>
+                    </summary>
+                    <div class="info-disclosure__body">{{ participant_information_html|safe }}</div>
+                </details>
+            {% endif %}
             <div class="withdraw">
                 <h3>Withdraw from the study</h3>
                 <p>You can leave the Phantasia Research Hub at any time. When you withdraw:</p>
@@ -184,6 +192,7 @@
                 {% for result in results %}
                     {% if result.has_subscales %}
                         <div class="card-surface card"
+                             id="result-{{ result.survey.pk }}"
                              data-chart="radar"
                              data-chart-id="radar-{{ forloop.counter }}"
                              data-chart-json="{{ result.chart_json }}">
@@ -213,6 +222,7 @@
                         </div>
                     {% else %}
                         <div class="card-surface card"
+                             id="result-{{ result.survey.pk }}"
                              data-chart="spectrum"
                              data-chart-id="spectrum-{{ forloop.counter }}"
                              data-chart-json="{{ result.chart_json }}">

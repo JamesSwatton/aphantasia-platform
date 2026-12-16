@@ -6,7 +6,7 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.conf import settings
 from core.templatetags.markdown_extras import markdown_to_html
-from .models import ConsentForm, WithdrawalText, WithdrawalRecord
+from .models import ConsentForm, ParticipantInformation, WithdrawalText, WithdrawalRecord
 from surveys.utils import get_all_results, get_completed_survey_count
 from surveys.models import Survey, ParticipantResponse
 from core.models import Domain
@@ -15,8 +15,25 @@ from core.models import Domain
 @login_required
 def account(request):
     user = request.user
-    consent_form = ConsentForm.objects.filter(is_active=True).first()
-    consent_form_html = markdown_to_html(consent_form.content) if consent_form else None
+    # Show the consent text saved on the user at sign-up, so a later edit to the
+    # consent form doesn't change what they're shown as having agreed to. The
+    # snapshot is matched back to its ConsentForm (when one still has identical
+    # content) to recover the version. Users with no snapshot fall back to the
+    # active form.
+    if user.consent_text:
+        consent_form = ConsentForm.objects.filter(content=user.consent_text).first()
+        consent_form_html = markdown_to_html(user.consent_text)
+    else:
+        consent_form = ConsentForm.objects.filter(is_active=True).first()
+        consent_form_html = markdown_to_html(consent_form.content) if consent_form else None
+
+    # Likewise the participant information shown at sign-up, falling back to
+    # the active text for users who signed up before it was saved.
+    if user.participant_information_text:
+        participant_information_html = markdown_to_html(user.participant_information_text)
+    else:
+        participant_information = ParticipantInformation.objects.filter(is_active=True).first()
+        participant_information_html = markdown_to_html(participant_information.content) if participant_information else None
 
     withdrawal_text_obj = WithdrawalText.objects.filter(is_active=True).first()
     withdrawal_text_html = markdown_to_html(withdrawal_text_obj.content) if withdrawal_text_obj else None
@@ -60,6 +77,7 @@ def account(request):
         'participant_id': participant_id,
         'consent_form': consent_form,
         'consent_form_html': consent_form_html,
+        'participant_information_html': participant_information_html,
         'results': results,
         'domains': domains,
         'selected_domain': selected_domain,
