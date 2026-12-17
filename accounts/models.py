@@ -25,6 +25,11 @@ class User(AbstractUser):
         blank=True,
         help_text="The participant information text that was presented to the user during registration"
     )
+    onboarding_seen_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the user first closed the onboarding tour. Empty means it opens on their next dashboard visit."
+    )
 
     class Meta:
         verbose_name = 'User'
