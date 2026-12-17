@@ -114,7 +114,8 @@ text: a group puts its questions into a matrix.
 - **Text** — what participants see. Markdown works here as it does in question
   text: `**bold**`, a blank line for a new paragraph, `- ` for a bullet list.
 - **Before Question** — the Order number of the question this guideline appears
-  above.
+  above. Leave it blank to put the guideline at the top of the survey, above the
+  first question.
 
 Notes:
 
@@ -130,7 +131,8 @@ Notes:
   check its Before Question after reordering.
 - **On a randomised survey a guideline moves with its card**, so it stays above the
   same question, group or trigger wherever that card lands. One placed at the end
-  stays at the end.
+  stays at the end, and one left blank stays at the top. To show text above
+  whichever question comes first, leave it blank rather than entering 1.
 - Several guidelines with the same number appear one after another, in the order
   they were added.
 - Guidelines aren't questions: they have no number, don't count towards progress,
