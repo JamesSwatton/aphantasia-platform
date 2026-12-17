@@ -43,7 +43,9 @@
         <p class="modal__body">Your dashboard lists everything that's ready for you. Use Domains in the sidebar to filter them by topic.</p>
       </li>
       <li class="onboarding__slide" data-slide hidden>
-        <div class="onboarding__media">Placeholder clip: answering and submitting a questionnaire</div>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_3.mp4' %}" poster="{% static 'videos/onboarding/slide_3.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
         <h2 class="modal__title">Taking a questionnaire</h2>
         <p class="modal__body">Answer every question marked *, ideally in one sitting. The counter at the top shows how far through you are. Each questionnaire can only be submitted once.</p>
       </li>
