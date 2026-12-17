@@ -50,7 +50,9 @@
         <p class="modal__body">Answer every question marked *, ideally in one sitting. The counter at the top shows how far through you are. Each questionnaire can only be submitted once.</p>
       </li>
       <li class="onboarding__slide" data-slide hidden>
-        <div class="onboarding__media">Placeholder clip: opening a result</div>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_4.mp4' %}" poster="{% static 'videos/onboarding/slide_4.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
         <h2 class="modal__title">Finding your results</h2>
         <p class="modal__body">After submitting, choose View your result. You can also open your account (your initials, top right) and go to Results.</p>
       </li>
