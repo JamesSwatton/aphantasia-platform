@@ -830,12 +830,14 @@ class Guideline(models.Model):
         help_text='Shown to participants as written, with Markdown formatting (e.g. **bold**, blank line for a new paragraph).'
     )
     before_question = models.PositiveIntegerField(
+        null=True,
+        blank=True,
         validators=[MinValueValidator(1)],
         help_text=(
             "Order number of the question this appears above. If that question is in a group "
             "or a conditional branch, it appears above that group's or trigger's card. A number "
             "past the last question puts it at the end. On a randomised survey, it moves with "
-            "that card."
+            "that card. Leave blank to keep it at the top, above the first question."
         )
     )
     created_at = models.DateTimeField(auto_now_add=True)
@@ -845,6 +847,8 @@ class Guideline(models.Model):
         ordering = ['survey', 'before_question', 'id']
 
     def __str__(self):
+        if self.before_question is None:
+            return f"{self.survey.title} - at the top"
         return f"{self.survey.title} - before question {self.before_question}"
 
 
