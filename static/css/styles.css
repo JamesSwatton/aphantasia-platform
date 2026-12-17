@@ -1792,6 +1792,11 @@ ol {
   position: relative;
   max-width: 560px;
 }
+/* Focused by script on open, so keyboard users start inside the tour; it's
+   not interactive itself, so no ring. */
+.onboarding:focus {
+  outline: none;
+}
 .onboarding__close {
   position: absolute;
   top: 6px;
