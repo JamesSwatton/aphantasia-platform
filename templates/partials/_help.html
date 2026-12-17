@@ -1,0 +1,181 @@
+{% load static %}
+{% comment %}
+  Onboarding tour for participants: a slide modal plus the floating "?"
+  button that reopens it. Opens by itself on the dashboard until the user
+  first closes it (User.onboarding_seen_at). Pages where it would get in the
+  way (taking a survey, lab tasks, withdrawing) empty the base template's
+  help block.
+
+  Slides without a clip yet show placeholder text. Clips live in
+  static/videos/onboarding/ as slide_<n>.mp4 (960x540 H.264, no audio) with
+  a first-frame slide_<n>.jpg poster. The script plays only the showing
+  slide's clip, from the start, and never for visitors who prefer reduced
+  motion, who see the poster instead.
+{% endcomment %}
+{% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_researcher %}
+<button type="button" class="help-fab" data-onboarding-open aria-label="Help: how the site works" title="Help">?</button>
+
+<div class="modal-overlay"
+     data-onboarding
+     data-seen-url="{% url 'accounts:onboarding_seen' %}"
+     data-seen="{% if request.user.onboarding_seen_at %}true{% else %}false{% endif %}"
+     {% if not request.user.onboarding_seen_at and request.resolver_match.url_name == 'participant_dashboard' %}data-auto-open{% endif %}
+     role="dialog"
+     aria-modal="true"
+     aria-label="How the Phantasia Research Hub works"
+     hidden>
+  <div class="modal onboarding">
+    <button type="button" class="onboarding__close" data-onboarding-close aria-label="Close">&times;</button>
+
+    <ol class="onboarding__slides">
+      <li class="onboarding__slide" data-slide>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_1.mp4' %}" poster="{% static 'videos/onboarding/slide_1.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <h2 class="modal__title">Welcome to the Phantasia Research Hub</h2>
+        <p class="modal__body">Here's a quick tour of where things are. You can open it again at any time with the ? button in the bottom-right corner.</p>
+      </li>
+      <li class="onboarding__slide" data-slide hidden>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_2.mp4' %}" poster="{% static 'videos/onboarding/slide_2.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <h2 class="modal__title">Your questionnaires and tasks</h2>
+        <p class="modal__body">Your dashboard lists everything that's ready for you. Use Domains in the sidebar to filter them by topic.</p>
+      </li>
+      <li class="onboarding__slide" data-slide hidden>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_3.mp4' %}" poster="{% static 'videos/onboarding/slide_3.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <h2 class="modal__title">Taking a questionnaire</h2>
+        <p class="modal__body">Answer every question marked *, ideally in one sitting. The counter at the top shows how far through you are. Each questionnaire can only be submitted once.</p>
+      </li>
+      <li class="onboarding__slide" data-slide hidden>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_4.mp4' %}" poster="{% static 'videos/onboarding/slide_4.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <h2 class="modal__title">Finding your results</h2>
+        <p class="modal__body">After submitting, choose View your result. You can also open your account (your initials, top right) and go to Results.</p>
+      </li>
+      <li class="onboarding__slide" data-slide hidden>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_5.mp4' %}" poster="{% static 'videos/onboarding/slide_5.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <h2 class="modal__title">Messages and your account</h2>
+        <p class="modal__body">Messages from the research team appear under Messages. Your account holds your consent record, the participant information, and the option to withdraw.</p>
+      </li>
+    </ol>
+
+    <div class="onboarding__nav">
+      <button type="button" class="btn btn--outline onboarding__arrow" data-onboarding-prev aria-label="Previous slide">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="onboarding__dots" aria-hidden="true"></div>
+      <button type="button" class="btn btn--outline onboarding__arrow" data-onboarding-next aria-label="Next slide">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <p class="sr-only" aria-live="polite" data-onboarding-status></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var overlay = document.querySelector('[data-onboarding]');
+  var fab = document.querySelector('[data-onboarding-open]');
+  var slides = overlay.querySelectorAll('[data-slide]');
+  var prev = overlay.querySelector('[data-onboarding-prev]');
+  var next = overlay.querySelector('[data-onboarding-next]');
+  var closeBtn = overlay.querySelector('[data-onboarding-close]');
+  var dots = overlay.querySelector('.onboarding__dots');
+  var status = overlay.querySelector('[data-onboarding-status]');
+  var current = 0;
+  var lastFocused = null;
+
+  slides.forEach(function () { dots.appendChild(document.createElement('span')); });
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Play only the showing slide's clip, from the start (or none at all)
+  function playClip(i) {
+    slides.forEach(function (s, n) {
+      var v = s.querySelector('video');
+      if (!v) return;
+      v.pause();
+      if (n === i && !reduceMotion) {
+        v.currentTime = 0;
+        var playing = v.play();
+        if (playing) playing.catch(function () {});
+      }
+    });
+  }
+
+  function show(i) {
+    current = i;
+    slides.forEach(function (s, n) { s.hidden = n !== i; });
+    dots.querySelectorAll('span').forEach(function (d, n) { d.classList.toggle('is-active', n === i); });
+    prev.style.visibility = i === 0 ? 'hidden' : '';
+    // The next arrow hides on the last slide, which closes with the ×. Focus
+    // moves there rather than being lost with the hidden arrow.
+    var last = i === slides.length - 1;
+    if (last && document.activeElement === next) closeBtn.focus();
+    next.style.visibility = last ? 'hidden' : '';
+    status.textContent = 'Slide ' + (i + 1) + ' of ' + slides.length;
+    if (overlay.classList.contains('is-open')) playClip(i);
+  }
+
+  function open() {
+    lastFocused = document.activeElement;
+    show(0);
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    // Reading offsetWidth lays out the un-hidden overlay first, so adding
+    // .is-open still plays the fade-in; focus comes after, as it can't land
+    // on the overlay while it's visibility: hidden.
+    void overlay.offsetWidth;
+    overlay.classList.add('is-open');
+    next.focus();
+    playClip(current);
+  }
+
+  // Any way of closing counts as having seen the tour.
+  function close() {
+    playClip(-1);
+    overlay.classList.remove('is-open');
+    document.body.style.overflow = '';
+    setTimeout(function () { overlay.hidden = true; }, 220);
+    // Back to whatever opened it; after the automatic first showing, the "?"
+    // button, which is also where the tour can be found again.
+    (lastFocused && lastFocused !== document.body ? lastFocused : fab).focus();
+    if (overlay.dataset.seen === 'false') {
+      overlay.dataset.seen = 'true';
+      fetch(overlay.dataset.seenUrl, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } });
+    }
+  }
+
+  fab.addEventListener('click', open);
+  closeBtn.addEventListener('click', close);
+  prev.addEventListener('click', function () { show(current - 1); });
+  next.addEventListener('click', function () { show(current + 1); });
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.classList.contains('is-open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight' && current < slides.length - 1) show(current + 1);
+    else if (e.key === 'ArrowLeft' && current > 0) show(current - 1);
+    else if (e.key === 'Tab') {
+      // Keep focus inside the modal
+      var focusable = Array.prototype.filter.call(
+        overlay.querySelectorAll('button, a[href], video[controls]'),
+        function (el) { return el.offsetParent !== null && el.style.visibility !== 'hidden'; }
+      );
+      var first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+    }
+  });
+
+  if (overlay.hasAttribute('data-auto-open')) open();
+})();
+</script>
+{% endif %}
