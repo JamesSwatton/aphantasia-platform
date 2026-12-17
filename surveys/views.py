@@ -136,14 +136,15 @@ def display_positions(grouped_questions):
 def attach_guidelines(grouped_questions, guidelines):
     """
     Attach each guideline to the card it appears above, as guidelines_before
-    on the card's first question, and return the ones that belong after the
-    last card.
+    on the card's first question, and return the ones that belong above the
+    first card and after the last, as (guidelines_start, guidelines_end).
 
     A guideline sits above the card containing the question whose order is
     its before_question, so one aimed at a grouped or branch question appears
     above that group's or trigger's card. If no question has that order, the
     next question after it is used. On a randomised survey the guideline
-    moves with its card.
+    moves with its card. One with no before_question stays at the top, even
+    on a randomised survey.
     """
     cards = list(grouped_questions.values())
     for card in cards:
@@ -155,14 +156,18 @@ def attach_guidelines(grouped_questions, guidelines):
             for contained in [q] + q.branch_questions:
                 card_for_order.setdefault(contained.order, card)
 
+    guidelines_start = []
     guidelines_end = []
     for guideline in guidelines:
+        if guideline.before_question is None:
+            guidelines_start.append(guideline)
+            continue
         later_orders = [order for order in card_for_order if order >= guideline.before_question]
         if later_orders:
             card_for_order[min(later_orders)][0].guidelines_before.append(guideline)
         else:
             guidelines_end.append(guideline)
-    return guidelines_end
+    return guidelines_start, guidelines_end
 
 def split_into_scale_runs(questions):
     """
@@ -215,7 +220,7 @@ def survey_preview(request, pk):
 
     # Organize questions by group
     grouped_questions = organize_questions_by_group(questions, groups, survey_rng(survey, request.user))
-    guidelines_end = attach_guidelines(grouped_questions, survey.guidelines.all())
+    guidelines_start, guidelines_end = attach_guidelines(grouped_questions, survey.guidelines.all())
     positions = display_positions(grouped_questions)
 
     test_responses = None
@@ -481,6 +486,7 @@ def survey_preview(request, pk):
         'survey': survey,
         'questions': questions,
         'grouped_questions': grouped_questions,
+        'guidelines_start': guidelines_start,
         'guidelines_end': guidelines_end,
         'is_preview': True,
         'test_responses': test_responses,
@@ -556,7 +562,7 @@ def survey_take(request, pk):
 
     # Organize questions by group
     grouped_questions = organize_questions_by_group(questions, groups, survey_rng(survey, request.user))
-    guidelines_end = attach_guidelines(grouped_questions, survey.guidelines.all())
+    guidelines_start, guidelines_end = attach_guidelines(grouped_questions, survey.guidelines.all())
     positions = display_positions(grouped_questions)
 
     if request.method == 'POST':
@@ -696,6 +702,7 @@ def survey_take(request, pk):
                 'survey': survey,
                 'questions': questions,
                 'grouped_questions': grouped_questions,
+                'guidelines_start': guidelines_start,
                 'guidelines_end': guidelines_end,
                 'is_preview': False,
                 'submitted': True,
@@ -710,6 +717,7 @@ def survey_take(request, pk):
         'survey': survey,
         'questions': questions,
         'grouped_questions': grouped_questions,
+        'guidelines_start': guidelines_start,
         'guidelines_end': guidelines_end,
         'is_preview': False,
     }

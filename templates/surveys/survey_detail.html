@@ -197,6 +197,8 @@
     <form method="post" id="survey-form">
       {% csrf_token %}
 
+      {% include "partials/_guidelines.html" with guidelines=guidelines_start %}
+
       {% for group_info, group_questions in grouped_questions.items %}
         {% with group=group_info.1 %}
 
