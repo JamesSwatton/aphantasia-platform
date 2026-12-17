@@ -57,7 +57,9 @@
         <p class="modal__body">After submitting, choose View your result. You can also open your account (your initials, top right) and go to Results.</p>
       </li>
       <li class="onboarding__slide" data-slide hidden>
-        <div class="onboarding__media">Placeholder clip: Messages and the account page</div>
+        <div class="onboarding__media">
+          <video src="{% static 'videos/onboarding/slide_5.mp4' %}" poster="{% static 'videos/onboarding/slide_5.jpg' %}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
         <h2 class="modal__title">Messages and your account</h2>
         <p class="modal__body">Messages from the research team appear under Messages. Your account holds your consent record, the participant information, and the option to withdraw.</p>
       </li>
