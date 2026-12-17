@@ -24,7 +24,7 @@
      aria-modal="true"
      aria-label="How the Phantasia Research Hub works"
      hidden>
-  <div class="modal onboarding">
+  <div class="modal onboarding" tabindex="-1" data-onboarding-box>
     <button type="button" class="onboarding__close" data-onboarding-close aria-label="Close">&times;</button>
 
     <ol class="onboarding__slides">
@@ -86,6 +86,7 @@
   var prev = overlay.querySelector('[data-onboarding-prev]');
   var next = overlay.querySelector('[data-onboarding-next]');
   var closeBtn = overlay.querySelector('[data-onboarding-close]');
+  var box = overlay.querySelector('[data-onboarding-box]');
   var dots = overlay.querySelector('.onboarding__dots');
   var status = overlay.querySelector('[data-onboarding-status]');
   var current = 0;
@@ -115,9 +116,10 @@
     dots.querySelectorAll('span').forEach(function (d, n) { d.classList.toggle('is-active', n === i); });
     prev.style.visibility = i === 0 ? 'hidden' : '';
     // The next arrow hides on the last slide, which closes with the ×. Focus
-    // moves there rather than being lost with the hidden arrow.
+    // moves to the box rather than being lost with the hidden arrow; the ×
+    // isn't used, as focusing it there shows a ring after a mouse click.
     var last = i === slides.length - 1;
-    if (last && document.activeElement === next) closeBtn.focus();
+    if (last && document.activeElement === next) box.focus();
     next.style.visibility = last ? 'hidden' : '';
     status.textContent = 'Slide ' + (i + 1) + ' of ' + slides.length;
     if (overlay.classList.contains('is-open')) playClip(i);
@@ -130,10 +132,11 @@
     document.body.style.overflow = 'hidden';
     // Reading offsetWidth lays out the un-hidden overlay first, so adding
     // .is-open still plays the fade-in; focus comes after, as it can't land
-    // on the overlay while it's visibility: hidden.
+    // on the overlay while it's visibility: hidden. Focus goes to the box, not
+    // a button, which browsers would ring when the tour opens on its own.
     void overlay.offsetWidth;
     overlay.classList.add('is-open');
-    next.focus();
+    box.focus();
     playClip(current);
   }
 
@@ -170,7 +173,8 @@
         function (el) { return el.offsetParent !== null && el.style.visibility !== 'hidden'; }
       );
       var first = focusable[0], last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+      var atStart = document.activeElement === first || document.activeElement === box;
+      if (e.shiftKey && atStart) { last.focus(); e.preventDefault(); }
       else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
     }
   });
